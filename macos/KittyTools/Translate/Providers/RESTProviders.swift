@@ -4,6 +4,7 @@
 import CommonCrypto
 import CryptoKit
 import Foundation
+import Synchronization
 
 nonisolated enum Baidu {
   static let limit = 6000
@@ -169,9 +170,36 @@ nonisolated enum YoudaoWeb {
     return Signing.oneShot { try await translate(request) }
   }
 
-  /// 一次翻译两个请求：先取密钥，再带签名翻（网页自己也是这么走的）
+  /// 缓存密钥 10 分钟：避免每次翻译都多发一次串行 GET /webtranslate/key
+  private static let keyCache = Mutex<(key: Key, expires: Date)?>(nil)
+
+  /// 一次翻译：优先复用缓存密钥（单次 POST），若风控/密钥过期再清缓存重取一次
   static func translate(_ request: TranslateRequest) async throws -> String {
-    let key = try await fetchKey()
+    let cached = keyCache.withLock { entry -> Key? in
+      guard let entry, entry.expires > .now else { return nil }
+      return entry.key
+    }
+    let key: Key
+    if let cached {
+      key = cached
+    } else {
+      let fresh = try await fetchKey()
+      keyCache.withLock { $0 = (fresh, Date().addingTimeInterval(600)) }
+      key = fresh
+    }
+    do {
+      return try await performTranslate(request, key: key)
+    } catch {
+      guard cached != nil else { throw error }
+      keyCache.withLock { $0 = nil }
+      let fresh = try await fetchKey()
+      keyCache.withLock { $0 = (fresh, Date().addingTimeInterval(600)) }
+      return try await performTranslate(request, key: fresh)
+    }
+  }
+
+  private static func performTranslate(_ request: TranslateRequest, key: Key) async throws -> String
+  {
     let time = timestamp()
     let fields =
       baseFields() + [
@@ -255,11 +283,15 @@ nonisolated enum YoudaoWeb {
     return String(decoding: data, as: UTF8.self)
   }
 
-  /// 结果按句子分组（外层一行、里层一句），拼起来就是整段译文
+  /// 结果按段落/行分组（外层一行、里层一句），去掉每组自带的尾换行后用换行符拼回
   static func parse(_ object: [String: Any]) throws -> String {
     if let code = object["code"] as? Int, code != 0 { throw error(code: code) }
     let groups = object["translateResult"] as? [[[String: Any]]] ?? []
-    return groups.map { group in group.map { $0["tgt"] as? String ?? "" }.joined() }.joined()
+    return groups.map { group in
+      group.map { $0["tgt"] as? String ?? "" }.joined()
+        .trimmingCharacters(in: .newlines)
+    }
+    .joined(separator: "\n")
   }
 
   /// 错误码：50 是参数或风控没通过——网页接口改了签名，或有道加了验证，这个免费通道多半就不能用了

@@ -173,7 +173,7 @@ struct ProviderSigningTests {
         [["tgt": "第二行"]],
       ],
     ]
-    #expect(try YoudaoWeb.parse(object) == "你好世界第二行")
+    #expect(try YoudaoWeb.parse(object) == "你好世界\n第二行")
     #expect(
       YoudaoWeb.error(code: 50).message
         == "有道翻译（网页版）拒绝了请求：接口可能已经改版，这个免费通道暂时不能用")
