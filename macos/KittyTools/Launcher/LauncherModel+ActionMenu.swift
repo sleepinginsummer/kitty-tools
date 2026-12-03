@@ -52,6 +52,14 @@ extension LauncherModel {
     if isPathRow(item) {
       add("在终端中打开", "terminal", "⌘T", section: 0) { [unowned self] in openInTerminal(item) }
     }
+    // 1 正在运行的 App（产品体检 C1）：退出、隐藏、强制退出（再按一次确认），同 quit / hide / forcequit；没在运行的不出
+    if item.kind == .app, commandRequest == nil, let running = runningApp(item.target) {
+      for verb in running.verbs {
+        add(verb.titleResource, verb.symbol, section: 1, destructive: verb == .forcequit) {
+          [unowned self] in control(item, verb)
+        }
+      }
+    }
     // 1 脚本（第二轮 D1）：发现一条不对劲，就地改它、换个词、关掉；自带的复制一份成自己的。
     // 脚本没有「用别的 App 打开」，接在打开后面，不用滚就看得到
     if let script = script(of: item) {
@@ -144,12 +152,42 @@ extension LauncherModel {
     if isCommon(item) {
       add("从常用中移除", "clock.badge.xmark", "⌘⌫", section: 4) { [unowned self] in forget(item) }
     }
+    // 放到主界面（issue #60 第 3 批）：「命令和别名」表里的命令（脚本、系统命令、关键词命令的提示行）
+    if let command = commandID(of: item) {
+      let pinned = Home.pinnedCommands().contains(command)
+      add(Self.pinTitle(pinned), "square.grid.2x2", section: 4) { [unowned self] in
+        Home.setPinned(command, !pinned)
+        island?.show(Self.pinnedNotice(!pinned), symbol: "square.grid.2x2")
+      }
+    }
     if isFile(item), Self.canTrash(item.target) {
       add("移到废纸篓", "trash", section: 4, destructive: true) { [unowned self] in
         moveToTrash(item)
       }
     }
     return actions
+  }
+
+  /// 这一行是「命令和别名」表里的哪一条命令（能放到主界面的那些）：脚本、系统命令、关键词命令的提示行；别的 nil
+  func commandID(of item: LauncherItem) -> String? {
+    switch item.kind {
+    case .script: script(of: item).map(LauncherCommands.scriptID)
+    case .system:
+      SystemCommand(rawValue: item.target) != nil ? LauncherCommands.systemID(item.target) : nil
+    case .prompt: LauncherCommands.builtIn(forPrompt: item.target)?.id
+    default: nil
+    }
+  }
+
+  /// ⌘K 里那一行（别写成三元式：抽字会漏）
+  static func pinTitle(_ pinned: Bool) -> LocalizedStringResource {
+    if pinned { return "从主界面拿掉" }
+    return "放到主界面"
+  }
+
+  static func pinnedNotice(_ pinned: Bool) -> LocalizedStringResource {
+    if pinned { return "已放到主界面" }
+    return "已从主界面拿掉"
   }
 
   /// 选中的是一条脚本命令（不是列表脚本给的结果行）

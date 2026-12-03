@@ -80,7 +80,7 @@ struct PluginTests {
     #expect(
       local == [
         .launchpad, .dockPreview, .finderMenu, .bluetoothSnooze, .smoothScroll, .appShortcuts,
-        .keyRemapping,
+        .keyRemapping, .trackpadGestures,
       ])
     for plugin in Feature.plugins {
       #expect(
@@ -114,6 +114,9 @@ struct PluginTests {
     #expect(Feature.statusScreen.pluginPermissions.map(\.kind) == [.accessibility])
     #expect(Feature.smoothScroll.pluginPermissions.map(\.kind) == [.accessibility])
     #expect(Feature.appShortcuts.pluginPermissions.map(\.kind) == [.accessibility])
+    // 触控板手势：辅助功能只在有边设了边缘滑动时要（option 是四条边的总称，PluginPermission.isOn）
+    #expect(Feature.trackpadGestures.pluginPermissions.map(\.kind) == [.accessibility])
+    #expect(Feature.trackpadGestures.pluginPermissions.map(\.option) == [Prefs.trackpadEdge])
     for plugin in [Feature.notes, .reminders, .launchpad, .keepAwake] {
       #expect(plugin.pluginPermissions.isEmpty, "\(plugin)")
     }

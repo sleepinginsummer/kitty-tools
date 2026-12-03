@@ -17,8 +17,14 @@ enum SettingsItem: String, CaseIterable, Identifiable {
   case generalSqueeze = "general.squeeze"
   case generalMenuBarIcon = "general.menuBarIcon"
   case generalIconStyle = "general.iconStyle"
+  case generalHomeIcons = "general.homeIcons"
+  case generalHomeGrouped = "general.homeGrouped"
+  case generalHomeTiles = "general.homeTiles"
   case generalDockIcon = "general.dockIcon"
   case generalLogin = "general.login"
+  case generalNoticeLength = "general.noticeLength"
+  case generalHidesInFullScreen = "general.hidesInFullScreen"
+  case generalHidesFromCapture = "general.hidesFromCapture"
   case generalAccessibility = "general.accessibility"
   case generalScreenRecording = "general.screenRecording"
   case generalMicrophone = "general.microphone"
@@ -96,6 +102,8 @@ enum SettingsItem: String, CaseIterable, Identifiable {
   case screenshotShutter = "screenshot.shutter"
   case screenshotCursor = "screenshot.cursor"
   case screenshotHideDesktop = "screenshot.hideDesktop"
+  case screenshotJPEG = "screenshot.jpeg"
+  case screenshotOneX = "screenshot.oneX"
   case screenshotWindowShadow = "screenshot.windowShadow"
   case screenshotDelay = "screenshot.delay"
   case screenshotHistory = "screenshot.history"
@@ -196,6 +204,16 @@ enum SettingsItem: String, CaseIterable, Identifiable {
   case appShortcutsKey = "appShortcuts.key"
   case appShortcutsDelay = "appShortcuts.delay"
   case keyRemappingKeyboard = "keyRemapping.keyboard"
+  // 触控板手势（一组一项：每行是同一个偏好里的一种）
+  case trackpadThreeFingers = "trackpadGestures.three"
+  case trackpadFourFingers = "trackpadGestures.four"
+  case trackpadFiveFingers = "trackpadGestures.five"
+  case trackpadCorners = "trackpadGestures.corners"
+  case trackpadEdges = "trackpadGestures.edges"
+  case trackpadEdgeStep = "trackpadGestures.edgeStep"
+  case trackpadEdgeHaptics = "trackpadGestures.edgeHaptics"
+  case trackpadEdgeFine = "trackpadGestures.edgeFine"
+  case trackpadEdgeSlots = "trackpadGestures.edgeSlots"
   // 刘海岛
   case islandNowPlaying = "island.nowPlaying"
   case islandTrackPeek = "island.trackPeek"
@@ -223,12 +241,9 @@ enum SettingsItem: String, CaseIterable, Identifiable {
   case islandNotchClicks = "island.notchClicks"
   case islandHoverExpands = "island.hoverExpands"
   case islandHoverDelay = "island.hoverDelay"
-  case islandNoticeLength = "island.noticeLength"
   case islandHaptics = "island.haptics"
   case islandBlur = "island.blur"
   case islandOutlined = "island.outlined"
-  case islandHidesInFullScreen = "island.hidesInFullScreen"
-  case islandHidesFromCapture = "island.hidesFromCapture"
   case islandNoticePower = "island.noticePower"
   case islandNoticeBattery = "island.noticeBattery"
   case islandNoticeHeadphones = "island.noticeHeadphones"
@@ -241,6 +256,7 @@ enum SettingsItem: String, CaseIterable, Identifiable {
   case hotkeysBlocked = "hotkeys.blocked"
   case aboutAutoCheck = "about.autoCheck"
   case aboutInstallOnQuit = "about.installOnQuit"
+  case aboutEarlyAccess = "about.earlyAccess"
 
   var id: String { rawValue }
 
@@ -312,12 +328,28 @@ enum SettingsItem: String, CaseIterable, Identifiable {
       Self.row(
         .general, "在菜单栏显示图标",
         LocalizedStringResource("search.general.menuBarIcon", defaultValue: "菜单栏,状态栏,隐藏图标"),
-        keys: [Prefs.statusItemVisible], place: .advanced)
+        keys: [Prefs.statusItemVisible], place: .subpage(.generalMenuBar))
     case .generalIconStyle:
       Self.row(
         .general, "图标样式",
         LocalizedStringResource("search.general.iconStyle", defaultValue: "彩色,单色"),
-        keys: [Prefs.statusItemStyle], place: .advanced)
+        keys: [Prefs.statusItemStyle], place: .subpage(.generalMenuBar))
+    case .generalHomeIcons:
+      Self.row(
+        .general, "主界面的图标",
+        LocalizedStringResource("search.general.homeIcons", defaultValue: "主界面,彩色,单色,颜色"),
+        keys: [Prefs.homeIconStyle], place: .subpage(.generalMenuBar))
+    case .generalHomeGrouped:
+      Self.row(
+        .general, "按功能分组",
+        LocalizedStringResource("search.general.homeGrouped", defaultValue: "主界面,分组,分节"),
+        keys: [Prefs.homeGrouped], place: .subpage(.generalMenuBar))
+    case .generalHomeTiles:
+      Self.row(
+        .general, "主界面里的格子",
+        LocalizedStringResource("search.general.homeTiles", defaultValue: "主界面,隐藏,排序,顺序,左键"),
+        keys: [Prefs.homeOrder, Prefs.homeHidden, Prefs.homeCommands],
+        place: .subpage(.generalMenuBar))
     case .generalDockIcon:
       Self.row(
         .general, "在程序坞显示图标",
@@ -327,6 +359,22 @@ enum SettingsItem: String, CaseIterable, Identifiable {
       Self.row(
         .general, "登录时自动打开",
         LocalizedStringResource("search.general.login", defaultValue: "开机,登录,自启,登录项"))
+    // 「提示」三行（产品体检 D4，2026-11-27 从 刘海岛 › 高级 挪来，偏好键不变）
+    case .generalNoticeLength:
+      Self.row(
+        .general, "提示停多久",
+        LocalizedStringResource("search.general.noticeLength", defaultValue: "提示,刘海岛,停留"),
+        keys: [Prefs.islandNoticeLength])
+    case .generalHidesInFullScreen:
+      Self.row(
+        .general, "全屏时藏起来",
+        LocalizedStringResource("search.general.hidesInFullScreen", defaultValue: "全屏,提示,刘海岛"),
+        keys: [Prefs.islandHidesInFullScreen])
+    case .generalHidesFromCapture:
+      Self.row(
+        .general, "截图、录屏时藏起来",
+        LocalizedStringResource("search.general.hidesFromCapture", defaultValue: "截图,录屏,提示,刘海岛"),
+        keys: [Prefs.islandHidesFromCapture])
     case .generalAccessibility:
       Self.row(
         .general, "辅助功能",
@@ -394,7 +442,8 @@ enum SettingsItem: String, CaseIterable, Identifiable {
     case .clipboardImageUsage: Self.row(.clipboard, "图片当前占用")
     case .clipboardLens:
       Self.row(
-        .clipboard, "显示透镜", LocalizedStringResource("search.clipboard.lens", defaultValue: "透镜,预览"),
+        .clipboard, "选中时原地展开预览",
+        LocalizedStringResource("search.clipboard.lens", defaultValue: "透镜,预览"),
         keys: [Prefs.clipboardShowPreview], place: .advanced)
     case .clipboardImageRows:
       Self.row(
@@ -604,7 +653,10 @@ enum SettingsItem: String, CaseIterable, Identifiable {
         LocalizedStringResource("search.translate.removeNewlines", defaultValue: "换行,PDF"),
         keys: [Prefs.translateRemoveNewlines], place: .advanced)
     case .translateCopyToTranslate:
-      Self.row(.translate, "复制即译", keys: [Prefs.translateCopyToTranslate])
+      Self.row(
+        .translate, "复制即译",
+        LocalizedStringResource("search.translate.copyTwice", defaultValue: "连按两下,⌘C,两次复制"),
+        keys: [Prefs.translateCopyToTranslate, Prefs.translateCopyTwice])
     case .translateAutoCopy: Self.row(.translate, "自动复制译文", keys: [Prefs.translateAutoCopy])
     case .translateOverlay:
       Self.row(
@@ -641,7 +693,7 @@ enum SettingsItem: String, CaseIterable, Identifiable {
         .translate, "翻译服务",
         LocalizedStringResource(
           "search.translate.services",
-          defaultValue: "服务,密钥,智谱,OpenAI,Anthropic,DeepL,Google,百度,有道,微软,AI,模型"))
+          defaultValue: "服务,密钥,智谱,OpenAI,Anthropic,DeepL,Google,百度,有道,微软,哔哩哔哩,Index,AI,模型"))
     case .screenshotSaveFolder:
       Self.row(
         .screenshot, "快速保存到",
@@ -672,6 +724,16 @@ enum SettingsItem: String, CaseIterable, Identifiable {
         .screenshot, "截图、录屏时隐藏桌面图标",
         LocalizedStringResource("search.screenshot.hideDesktop", defaultValue: "桌面图标,隐藏"),
         keys: [Prefs.captureHideDesktopIcons], place: .advanced)
+    case .screenshotJPEG:
+      Self.row(
+        .screenshot, "存成 JPG",
+        LocalizedStringResource("search.screenshot.jpeg", defaultValue: "JPG,JPEG,格式,文件大小,压缩"),
+        keys: [Prefs.screenshotSavesJPEG], place: .advanced)
+    case .screenshotOneX:
+      Self.row(
+        .screenshot, "Retina 屏按 1 倍大小存",
+        LocalizedStringResource("search.screenshot.oneX", defaultValue: "1 倍,一倍,缩小,尺寸,分辨率,文件大小"),
+        keys: [Prefs.screenshotSavesOneX], place: .advanced)
     case .screenshotWindowShadow:
       Self.row(
         .screenshot, "窗口截图带阴影",
@@ -1045,6 +1107,64 @@ enum SettingsItem: String, CaseIterable, Identifiable {
       Self.row(
         .keyRemapping, "键盘",
         LocalizedStringResource("search.keyRemapping.keyboard", defaultValue: "改键,映射,源键,目标键"))
+    case .trackpadThreeFingers:
+      Self.row(
+        .trackpadGestures, "三指",
+        LocalizedStringResource(
+          "search.trackpadGestures.fingers",
+          defaultValue: "轻点,双击,长按,手势,按下,发送快捷键,静音,系统截图,全屏,调度中心,只在App里"),
+        keys: [Prefs.trackpadGestureBindings])
+    case .trackpadFourFingers:
+      Self.row(
+        .trackpadGestures, "四指",
+        LocalizedStringResource(
+          "search.trackpadGestures.fingers",
+          defaultValue: "轻点,双击,长按,手势,按下,发送快捷键,静音,系统截图,全屏,调度中心,只在App里"),
+        keys: [Prefs.trackpadGestureBindings])
+    case .trackpadFiveFingers:
+      Self.row(
+        .trackpadGestures, "五指",
+        LocalizedStringResource(
+          "search.trackpadGestures.fingers",
+          defaultValue: "轻点,双击,长按,手势,按下,发送快捷键,静音,系统截图,全屏,调度中心,只在App里"),
+        keys: [Prefs.trackpadGestureBindings])
+    case .trackpadCorners:
+      Self.row(
+        .trackpadGestures, "角落",
+        LocalizedStringResource(
+          "search.trackpadGestures.corners",
+          defaultValue: "左上角,右上角,左下角,右下角,单指,轻点,双击,手势,发送快捷键,静音,只在App里"),
+        keys: [Prefs.trackpadGestureBindings])
+    case .trackpadEdges:
+      Self.row(
+        .trackpadGestures, "边缘滑动",
+        LocalizedStringResource(
+          "search.trackpadGestures.edges",
+          defaultValue: "左边,右边,上边,下边,亮度,音量,切换App,快进,快退,方向键,视频,滑动,边缘,单指"),
+        keys: FingerGesture.Edge.allCases.map(\.effectKey))
+    case .trackpadEdgeStep:
+      Self.row(
+        .trackpadGestures, "每步距离",
+        LocalizedStringResource("search.trackpadGestures.edgeStep", defaultValue: "边缘滑动,灵敏度,步长"),
+        keys: FingerGesture.Edge.allCases.map(\.stepKey), place: .advanced)
+    case .trackpadEdgeHaptics:
+      Self.row(
+        .trackpadGestures, "触感",
+        LocalizedStringResource(
+          "search.trackpadGestures.edgeHaptics", defaultValue: "边缘滑动,震动,反馈,强劲"),
+        keys: FingerGesture.Edge.allCases.map(\.hapticsKey), place: .advanced)
+    case .trackpadEdgeFine:
+      Self.row(
+        .trackpadGestures, "细调",
+        LocalizedStringResource(
+          "search.trackpadGestures.edgeFine", defaultValue: "边缘滑动,亮度,音量,四分之一"),
+        keys: FingerGesture.Edge.allCases.map(\.fineKey), place: .advanced)
+    case .trackpadEdgeSlots:
+      Self.row(
+        .trackpadGestures, "切换 App 一排几个",
+        LocalizedStringResource(
+          "search.trackpadGestures.edgeSlots", defaultValue: "边缘滑动,切换App,图标,宽度,个数"),
+        keys: FingerGesture.Edge.allCases.map(\.slotsKey), place: .advanced)
     case .appShortcutsHold:
       Self.row(
         .appShortcuts, "按住一个键叫出来",
@@ -1181,10 +1301,6 @@ enum SettingsItem: String, CaseIterable, Identifiable {
         LocalizedStringResource("search.island.hoverExpands", defaultValue: "悬停,自动展开"),
         keys: [Prefs.islandHoverExpands])
     case .islandHoverDelay: Self.row(.island, "停多久展开", keys: [Prefs.islandHoverDelay])
-    case .islandNoticeLength:
-      Self.row(
-        .island, "提示停多久", LocalizedStringResource("search.island.noticeLength", defaultValue: "提示"),
-        keys: [Prefs.islandNoticeLength], place: .advanced)
     case .islandHaptics:
       Self.row(
         .island, "触感反馈", LocalizedStringResource("search.island.haptics", defaultValue: "触感,震动"),
@@ -1197,16 +1313,6 @@ enum SettingsItem: String, CaseIterable, Identifiable {
       Self.row(
         .island, "描一圈细边", LocalizedStringResource("search.island.outlined", defaultValue: "细边,轮廓"),
         keys: [Prefs.islandOutlined], place: .advanced)
-    case .islandHidesInFullScreen:
-      Self.row(
-        .island, "全屏时藏起来",
-        LocalizedStringResource("search.island.hidesInFullScreen", defaultValue: "全屏"),
-        keys: [Prefs.islandHidesInFullScreen], place: .advanced)
-    case .islandHidesFromCapture:
-      Self.row(
-        .island, "截图、录屏时不显示刘海岛",
-        LocalizedStringResource("search.island.hidesFromCapture", defaultValue: "截图,录屏"),
-        keys: [Prefs.islandHidesFromCapture], place: .advanced)
     case .islandNoticePower:
       Self.row(
         .island, "接上、拔掉电源",
@@ -1255,6 +1361,11 @@ enum SettingsItem: String, CaseIterable, Identifiable {
         .about, "在后台下载新版本，退出时安装",
         LocalizedStringResource("search.about.installOnQuit", defaultValue: "更新,下载"),
         keys: [Prefs.updateInstallOnQuit])
+    case .aboutEarlyAccess:
+      Self.row(
+        .about, "抢先体验",
+        LocalizedStringResource("search.about.earlyAccess", defaultValue: "更新,预发布,测试版,beta"),
+        keys: [Prefs.updateEarlyAccess])
     }
   }
 

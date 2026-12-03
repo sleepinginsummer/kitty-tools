@@ -1,9 +1,12 @@
-// 设置 › 通用（2026-11-18 设置改版 S2：外面只留常用的，成组的推进子页，零散的收进「高级…」）。外面三组：
-// ① 功能 ›（各功能的开关，FeaturesPage；Shell/Feature.swift）、插件 ›（侧栏的「插件」那一页）；
+// 设置 › 通用（2026-11-18 设置改版 S2：外面只留常用的，成组的推进子页，零散的收进「高级…」）。外面四组：
+// ① 功能 ›（各功能的开关，FeaturesPage；Shell/Feature.swift）、插件 ›（侧栏的「插件」那一页）、菜单栏 ›（菜单栏图标和主界面怎么排，
+// MenuBarPage；2026-11-28 issue #60，菜单栏图标的两项从「高级…」挪过去）；
 // ② 语言（跟随系统 / 简体中文 / English，重新打开后生效；Shell/InterfaceLanguage.swift）、外观（三张缩略图）、强调色、登录时自动打开；
+// 「提示」：屏幕顶上冒出来的提示停多久、全屏时藏起来、截图录屏时不显示（产品体检 D4，2026-11-27 从刘海岛页的「高级…」挪来：
+// 提示是全 App 的，不随刘海岛插件，偏好键照旧是 island… 那三个）；
 // ③ 权限 ›（辅助功能、屏幕录制、麦克风、15.4 起的剪贴板访问，同一种 PermissionRow；缺授权时这一组挪到最上面、行尾橙字）、
 // 同步 ›（SyncSection 原样搬进子页，行尾写上次同步）、备份与导出导入 ›（TransferSection 原样搬进子页）。
-// 「高级…」：呼出面板时挤压弹开、菜单栏图标（显示 / 隐藏、单色 / 彩色）、程序坞图标（只在 26 上）、数据目录。
+// 「高级…」：呼出面板时挤压弹开、程序坞图标（只在 26 上）、数据目录。
 // 页头画在自己的 NavigationStack 里，推进子页时一起换掉。
 
 import AVFoundation
@@ -17,16 +20,23 @@ struct GeneralTab: View {
   var sync: NoteSyncer?
   /// 截图自检直接画「高级…」表单（sheet 画不进屏外截图）
   var drawsAdvanced = false
+  /// 脚本库（菜单栏子页「添加命令…」要列脚本；不给就只列内置的）
+  var scripts: ScriptLibrary? = nil
   @AppStorage(Prefs.appearance) private var appearance = AppAppearance.system
   /// 「备份与导出导入 ›」行尾：每天自动备份开没开、这台 Mac 上那份没备成的原因（不注册默认值，初值 true 同 SettingsBackup.isEnabled）
   @AppStorage(Prefs.settingsBackupEnabled) private var backsUp = true
   @AppStorage(Prefs.settingsBackupProblem) private var backupProblem: String?
   /// 最近一份自动备份是什么时候写的（出现、设置窗重新当 key 时重读）
   @State private var latestBackup: Date?
-  @AppStorage(Prefs.statusItemVisible) private var statusItemVisible = true
   @AppStorage(Prefs.dockIconOnTahoe) private var dockIconOnTahoe = true
-  @AppStorage(Prefs.statusItemStyle) private var statusItemStyle = StatusItem.IconStyle.template
+  /// 「菜单栏 ›」行尾：主界面藏了几格
+  @AppStorage(Prefs.homeHidden) private var homeHidden = ""
   @AppStorage(Prefs.panelSqueezeEntrance) private var squeezeEntrance = false
+  // 「提示」那一组
+  @AppStorage(Prefs.islandNoticeLength) private var noticeLength = Island.DwellLength.standard
+    .rawValue
+  @AppStorage(Prefs.islandHidesInFullScreen) private var hidesInFullScreen = false
+  @AppStorage(Prefs.islandHidesFromCapture) private var hidesFromCapture = false
   /// 悬停预览：「高级…」里「挤压弹开」那一组顶上的舞台（设置改版 S10）
   @State private var previewFocus = PreviewFocus()
   /// 界面语言（InterfaceLanguage：本 App 自己偏好域里的 AppleLanguages，不注册默认值，@AppStorage 读不到「没存过」）
@@ -73,6 +83,7 @@ struct GeneralTab: View {
             }
           }
         case .generalBackup?: transfer.map { GeneralBackupPage(transfer: $0) }
+        case .generalMenuBar?: MenuBarPage(library: scripts)
         default: EmptyView()
         }
       }
@@ -84,11 +95,14 @@ struct GeneralTab: View {
         recheck()
       }
     }
-    .advancedSheet(.general, summary: "不常改的外观和图标", inline: drawsAdvanced) { advanced }
+    .advancedSheet(.general, inline: drawsAdvanced) { advanced }
   }
 
   /// 显式 key：翻译页也有一组「语言」（英文是复数）。新功能标记（WhatsNew，0.10.0）按它认这一行
   static let languageLabel = LocalizedStringResource("general.language", defaultValue: "语言")
+  /// 「提示」那一组的标题（显式 key：「提示」单独一个词意思太多）
+  static let noticesLabel = LocalizedStringResource(
+    "general.notices", defaultValue: "提示", comment: "设置 › 通用 里一组的标题：屏幕顶上冒出来的那些提示")
 
   /// 语言（拍板 D2）：跟随系统 / 简体中文 / English，写本 App 自己的 AppleLanguages，重新打开后生效
   private var languageRow: some View {
@@ -121,7 +135,7 @@ struct GeneralTab: View {
     }
   }
 
-  /// 外面三组：功能和插件；语言、外观、强调色、登录时打开；权限、同步、备份三行推进行（缺授权时这一组挪到最上面）
+  /// 外面四组：功能和插件；语言、外观、强调色、登录时打开；提示；权限、同步、备份三行推进行（缺授权时这一组挪到最上面）
   private var form: some View {
     Form {
       if missing > 0 { Section { subpageRows } }
@@ -146,6 +160,12 @@ struct GeneralTab: View {
           navigation?.page = .plugins
         }
         .settingsAnchor(.generalPlugins)
+        SettingsPushRow(
+          title: SettingsSubpage.generalMenuBar.title, isNew: isNew(.generalMenuBar),
+          value: MenuBarPage.value(hidden: homeHidden)
+        ) {
+          navigation?.path = [SettingsSubpage.generalMenuBar.route]
+        }
       }
       Section {
         languageRow
@@ -191,6 +211,7 @@ struct GeneralTab: View {
           SectionFootnote("正在从磁盘映像或临时位置运行。请先把 App 拖进「应用程序」文件夹，再开启这一项。")
         }
       }
+      notices
       if missing == 0 { Section { subpageRows } }
       Section {
       } footer: {
@@ -201,6 +222,30 @@ struct GeneralTab: View {
     .settingsScrollTarget()
     .onAppear(perform: recheck)
     .onSettingsBecameKey(perform: recheck)
+  }
+
+  /// 「提示」：停多久、全屏时藏起来、截图录屏时藏起来（D4）。说明照原来的 ⓘ，标题说清了的不写副标题（L1）；行名不提「刘海岛」
+  /// （没添加刘海岛插件的人看不懂，评审）
+  private var notices: some View {
+    Section {
+      SettingRow(title: "提示停多久", info: "带按钮的、出错的跟着变长变短，进行中的不算。") {
+        Picker("提示停多久", selection: $noticeLength) {
+          Text("短").tag(Island.DwellLength.short.rawValue)
+          Text("标准").tag(Island.DwellLength.standard.rawValue)
+          Text("长").tag(Island.DwellLength.long.rawValue)
+        }
+      }
+      .settingsAnchor(.generalNoticeLength)
+      SettingRow(title: "全屏时藏起来", info: "看视频、玩游戏时提示不出现；到点的提醒照常出现。") {
+        Toggle("全屏时藏起来", isOn: $hidesInFullScreen)
+          .toggleStyle(.switch)
+      }
+      .settingsAnchor(.generalHidesInFullScreen)
+      Toggle("截图、录屏时藏起来", isOn: $hidesFromCapture)
+        .settingsAnchor(.generalHidesFromCapture)
+    } header: {
+      Text(Self.noticesLabel)
+    }
   }
 
   /// 权限、同步、备份与导出导入三行推进行（设置改版 S2）：行尾写现在的状态
@@ -245,12 +290,12 @@ struct GeneralTab: View {
     navigation.map { SettingsItem.subpageIsNew(subpage, fresh: $0.fresh) } ?? false
   }
 
-  /// 「高级…」表单：动效、菜单栏和程序坞的图标、数据目录
+  /// 「高级…」表单：动效、程序坞的图标、数据目录（菜单栏图标挪进了「菜单栏 ›」）
   @ViewBuilder private var advanced: some View {
     Section {
       PreviewStage(still: .squeeze)
       SettingRow(
-        title: "呼出面板时挤压弹开", subtitle: "面板从小一点弹到原尺寸",
+        title: "呼出面板时挤压弹开",
         info: "剪贴板、启动器和翻译浮窗都这样；减弱动态效果时不弹。"
       ) {
         Toggle("呼出面板时挤压弹开", isOn: $squeezeEntrance)
@@ -260,38 +305,9 @@ struct GeneralTab: View {
       .settingsAnchor(.generalSqueeze)
     }
     .environment(previewFocus)
-    Section {
-      SettingRow(
-        title: "在菜单栏显示图标", subtitle: "隐藏后快捷键照常能用",
-        info: "隐藏后，再打开一次 Kitty Tools（在启动器或访达里）会打开主界面。"
-      ) {
-        Toggle("在菜单栏显示图标", isOn: $statusItemVisible)
-          .toggleStyle(.switch)
-      }
-      .settingsAnchor(.generalMenuBarIcon)
-      // 分段左边是菜单栏上现在那张图（1:1 实时预览）：分段控件只显示文字，塞不进图。
-      // LabeledContent 的标签不随 .disabled 变淡，图标隐藏时自己淡成 .tertiary（同系统禁用文字）
-      LabeledContent {
-        HStack(spacing: 10) {
-          if let image = statusItemStyle.image {
-            Image(nsImage: image)
-              .opacity(statusItemVisible ? 1 : Style.disabledOpacity)
-              .accessibilityHidden(true)
-          }
-          Picker("图标样式", selection: $statusItemStyle) {
-            ForEach(StatusItem.IconStyle.allCases) { Text($0.title).tag($0) }
-          }
-          .pickerStyle(.segmented)
-          .labelsHidden()
-          .fixedSize()
-        }
-      } label: {
-        Text("图标样式").foregroundStyle(statusItemVisible ? .primary : .tertiary)
-      }
-      .disabled(!statusItemVisible)
-      .settingsAnchor(.generalIconStyle)
-      // 只在 macOS 26 上有（PR #1）：别的系统没有关掉设置后面板接不到键盘的问题
-      if ProcessInfo.processInfo.operatingSystemVersion.majorVersion == 26 {
+    // 只在 macOS 26 上有（PR #1）：别的系统没有关掉设置后面板接不到键盘的问题
+    if ProcessInfo.processInfo.operatingSystemVersion.majorVersion == 26 {
+      Section {
         SettingRow(
           title: "在程序坞显示图标", subtitle: "关掉后面板可能接不到键盘",
           info: "这一版系统上，收起程序坞图标会让之后弹出的面板接不到键盘（启动台、启动器不能直接打字），所以默认一直留着。关掉后，设置窗口关上时图标跟着收起。"
@@ -356,9 +372,12 @@ struct GeneralTab: View {
       let behavior = NSPasteboard.general.accessBehavior
       blocked = behavior == .ask || behavior == .alwaysDeny
     }
+    // 只数权限页里有的两项：访达扩展、蓝牙这些在插件自己的页里
+    let needs = OnboardingView.permissions(for: features).filter {
+      $0 == .accessibility || $0 == .screenRecording
+    }
     return missingPermissions(
-      needs: OnboardingView.permissions(for: features), granted: { $0.isGranted ?? true },
-      clipboardBlocked: blocked)
+      needs: needs, granted: { $0.isGranted ?? true }, clipboardBlocked: blocked)
   }
 
   /// 「权限 ›」行尾
@@ -432,11 +451,24 @@ private struct GeneralPermissionsPage: View {
         }
         .settingsAnchor(.generalMicrophone)
         if #available(macOS 15.4, *) { pasteboardAccess }
+      } footer: {
+        // 系统不会再弹框了、这里还是没授权：系统设置里那一项可能是旧的（显示开着却不算数）、或者第一次的框被别的软件拦了、
+        // 列表里根本没有（issue #54 同一类）。说怎么从那一页重新加一遍
+        if (!trusted && Self.asked(Prefs.accessibilityRequested))
+          || (!screenRecording && Self.asked(Prefs.screenRecordingRequested))
+        {
+          SectionFootnote(
+            "系统设置里显示已经打开、这里却还是没授权，或者那一页的列表里没有 Kitty Tools：在那一页选中 Kitty Tools 点「−」删掉，再点「+」把它加回来、打开。屏幕录制改完要重新打开本 App。"
+          )
+        }
       }
     }
     .onAppear(perform: refresh)
     .onSettingsBecameKey(perform: refresh)
   }
+
+  /// 「去授权」点过（系统的框弹过一次，不会再弹）
+  private static func asked(_ key: String) -> Bool { UserDefaults.standard.bool(forKey: key) }
 
   private func refresh() {
     trusted = Permissions.isAccessibilityTrusted

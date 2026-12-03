@@ -7,7 +7,7 @@
 **kitty-tools 原生 macOS 版**：Swift 6 + SwiftUI / AppKit 写的纯原生菜单栏工具，替代 Tauri 版的 macOS 端；基本自用，发布包以 Apple 芯片（arm64）为主，Intel 能自己编、能出 `_x86_64` 包（2026-11-16 收 PR #21，mac-native §2），最低 macOS 15.0。
 
 - **入口**：左键点菜单栏图标是主界面（`Shell/HomePanel.swift`，全部功能一格一格摆着），右键 / ⌃点是菜单（0.7.0，PLAN §10「主界面」）。
-- **功能**（括号里是加进来的版本；每个都能在 设置 › 通用 › 功能 里整个关掉或移除，`Shell/Feature.swift`；新装只开剪贴板、启动器、翻译、截图，侧栏分组、关着的标「已关闭」，PLAN §10「功能管理」；2026-11-13 起只有剪贴板、启动器、翻译、截图、录制是功能，便签、提醒、状态屏、启动台、程序坞预览、访达右键、保持唤醒、刘海岛（点刘海那一张、两边的活动、系统提示；岛上的提示不算）是插件，PLAN §10「插件与保持唤醒」）：
+- **功能**（括号里是加进来的版本；每个都能在 设置 › 通用 › 功能 里整个关掉或移除，`Shell/Feature.swift`；新装开剪贴板、启动器、翻译、截图、录制（录制是 2026-11-27 产品体检 A5 并进来的），插件都不添加，侧栏分组、关着的标「已关闭」，PLAN §10「功能管理」；2026-11-13 起只有剪贴板、启动器、翻译、截图、录制是功能，便签、提醒、状态屏、启动台、程序坞预览、访达右键、保持唤醒、刘海岛（点刘海那一张、两边的活动、系统提示；岛上的提示不算）、触控板手势（三到五指的轻点、双击、长按，四个角的轻点、双击，能发快捷键、系统动作、只在某个 App 里做，四条边的滑动调亮度 / 音量、切换 App、快进快退，滑着时指针钉住（第六处事件拦截，2026-11-30），issue #59，`TrackpadGestures/`）是插件，PLAN §10「插件与保持唤醒」）：
   - 剪贴板历史 `Clipboard/`（0.1.0）
   - 翻译 `Translate/`：划词 / 输入 / 复制即译 / 截图翻译（0.1.0）
   - 启动器 `Launcher/`：⌥Space 的搜索框（0.1.0）；脚本命令（0.8.0，2026-11-07：一个脚本一条命令、9 个自带脚本（下一版起 awake 换成保持唤醒插件，剩 8 个）、设置里「命令」表改别名和开关，PLAN §10「脚本命令」，单测 `ScriptCommandTests`、截图自检 `SnapshotProbeTests/launcherScripts()`）
@@ -48,6 +48,8 @@ macos/                       # 本分支唯一开发区
 ├── KittyToolsTests/         # 纯函数单测（Swift Testing），M2 起建
 ├── Config/                  # Base/Debug/Release.xcconfig、Info.plist（局部）、Secrets.xcconfig（不入库）
 ├── build-dmg.sh             # 打包：archive → 自检 → DMG + App 内更新用的 zip → notes
+├── publish-gitcode.sh       # 发版后把 GitHub 上的 release 原样搬到 GitCode 镜像（国内用户）、换上那边的更新清单
+├── sign-manifest.swift      # Windows 更新清单的签名（P-256，私钥只在钥匙串）：new-key / public-key / sign，publish-gitcode.sh 调
 ├── sync-strings.sh          # 构建一遍、把代码里能本地化的字面量并进 String Catalog（xcstringstool sync）
 ├── TRANSLATION.md           # 多语言：代码怎么写、每批的流程、英文口径、术语表、不翻的清单
 ├── status-emoji.swift       # 状态屏打进包里的那几个动画表情（自带的状态和示例提醒用的 + 眼睛）：下载好的动画 PNG → Resources/status-emoji-*.heics（只用 ImageIO）；别的在 release emoji-pack-1，用到时下载
@@ -134,6 +136,11 @@ TEST_RUNNER_KITTY_LIVE_LAUNCHPAD_ANIM=/tmp/kitty-launchpad-anim xcodebuild -proj
 TEST_RUNNER_KITTY_MEMORY_PROBE_DIR=/tmp/kitty-memory xcodebuild -project macos/KittyTools.xcodeproj -scheme KittyTools \
   test -only-testing:'KittyToolsTests/MemoryProbeTests/measure()'
 
+# 识字速度探针（按需，几秒；grep「ocr-speed」：冷识 / 热识 / 放掉后再识 / 实况文本，和每步前后系统编好的模型缓存里几个文件。
+# 值换成 purge 会中途照磁盘快满时系统的紧急清理删掉 Dev 版编好的模型，之后要现场重编半分钟，用法见文件头）
+TEST_RUNNER_KITTY_OCR_SPEED_PROBE=1 xcodebuild -project macos/KittyTools.xcodeproj -scheme KittyTools \
+  test SWIFT_OPTIMIZATION_LEVEL=-O -only-testing:'KittyToolsTests/OCRSpeedProbeTests/measure()'
+
 # 剪贴板采集读大图的探针（按需，几秒；第四轮体检 F4②）：在一块自己起名的剪贴板上（不碰系统剪贴板、不进历史）放一张约 40 MP
 # 的 PNG + TIFF，量主线程 data(forType:) 读 .png / .tiff 各多久（本进程写、另一个进程写、只有 TIFF 三种），grep「clipboard-probe」；
 # 2026-10-30 本机：另一个进程写的 87 MB PNG 第一次 10 ms、114 MB TIFF 18 ms。iPhone 传来的通用剪贴板量不到，看 HANDTEST
@@ -211,6 +218,12 @@ TEST_RUNNER_KITTY_LIVE_SNIPPET_TAP=1 xcodebuild -project macos/KittyTools.xcodep
 TEST_RUNNER_KITTY_ISLAND_FRAMES=1 xcodebuild -project macos/KittyTools.xcodeproj -scheme KittyTools \
   test -only-testing:'KittyToolsTests/IslandFrameProbeTests/measure()'
 
+# 边框提醒和刘海上那张卡的屏上探针（按需，约 50 秒，issue #51；**跑之前先问用户**、手离开键鼠）：真的岛 + 真的边框，
+# 岛上几种状态 × 进出全屏空间（一扇测试窗口全屏六次）的动画中途到点 / 收起，报岛窗口在不在屏上、卡画没画出来（要「屏幕录制」授权）、
+# 边框收没收干净；grep「reminder-glow」。改了 Island 的 pin / 窗口、ReminderGlow 后跑
+TEST_RUNNER_KITTY_LIVE_REMINDER_GLOW=/tmp/kitty-glow xcodebuild -project macos/KittyTools.xcodeproj -scheme KittyTools \
+  test -only-testing:'KittyToolsTests/ReminderGlowLiveTests/cardShowsWithGlow()'
+
 # 访达右键新建文件后进入改名的是不是新文件的实机自检（按需，约 20 秒，要测试宿主有「辅助功能」授权；issue #34；**跑之前先问用户**、
 # 跑的时候手离开键鼠；开始前就开着的访达窗口收尾时不关）：访达到前台，在临时文件夹里
 # 分栏（两种位置）/ 列表 / 图标 / 画廊各新建一个，看进入改名的是新文件、别的没被改名，Esc 退出、关掉新开的窗口。改了
@@ -234,6 +247,22 @@ TEST_RUNNER_KITTY_LIVE_PATH=/tmp/kitty-path xcodebuild -project macos/KittyTools
 # 短原文都是 3.1 ms，大头是画卡片。探针的环境变量给一个绝对路径时另存一张浮窗的图）
 TEST_RUNNER_KITTY_TRANSLATE_PROBE=1 xcodebuild -project macos/KittyTools.xcodeproj -scheme KittyTools \
   test -only-testing:'KittyToolsTests/TranslateFavoriteProbeTests/streamingCost()'
+
+# 长截图对着真 App 录帧再离线回放（按需，issue #57；要「屏幕录制」授权）：record() 用那个 App（默认 WPS，另加
+# TEST_RUNNER_KITTY_LIVE_SCROLL_APP_BUNDLE=<bundle id>）打开自己生成的测试文档和表格，**会把光标挪到它的窗口中间、发合成滚轮约 2 分钟，
+# 跑之前先问用户、手离开键鼠**；用户的聊天、文档一律不拍。帧是裸 BGRA（几 GB），看完删目录。replay() 用当前的 ScrollStitcher
+# 把存下的帧拼一遍，报每帧接没接上、对不上时每一步的最高票、算帧 / 拼接耗时（量耗时加 SWIFT_OPTIMIZATION_LEVEL=-O 和单独的 -derivedDataPath；
+# 加 _VERBOSE=<到第几帧> 打印每帧每一步的票和复核）。watch() 只录不滚、用户自己走一遍长截图（_WATCH=<最多几秒>，_WATCH_TITLE=<标题里的字>
+# 只录那一扇窗口：微信测试会话的独立窗口这类只在用户同意时录）；判断真帧接得对不对拿那个 App 的滚动条位置当真值（见文件头）
+TEST_RUNNER_KITTY_LIVE_SCROLL_APP=/tmp/kitty-scroll xcodebuild -project macos/KittyTools.xcodeproj -scheme KittyTools \
+  test -only-testing:'KittyToolsTests/ScrollAppProbeTests/record()'
+
+# 触控板手势的真机探针（按需，约 90 秒，issue #59；**跑之前先问用户、要他在场**）：真的订触控板、只听不拦（不建事件拦截、不发合成输入，
+# 鼠标按下 / 抬起只用全局监听看），记插件认出的每一下、单指在四个角的落下 / 抬起、系统发给别的 App 的点按（压力、连点数），
+# 写进 <目录>/report.md；开头是要照着做的单子（多指轻点 / 双击 / 长按、捏合、横扫、角落轻点和按下去、四条边滑动、多指按下去——边缘滑动只记步数，不发键、不钉指针；按下去只记认不认领，不吞点按）。它自己转事件循环，
+# 这一分半里 Dev 版的启动活照跑（每日备份、「新」标记的起始时刻写进 Dev 版偏好），同打开一次 Dev 版
+TEST_RUNNER_KITTY_LIVE_GESTURES=/tmp/kitty-gestures xcodebuild -project macos/KittyTools.xcodeproj -scheme KittyTools \
+  test -only-testing:'KittyToolsTests/TrackpadGesturesLiveTests/recordGestures()'
 
 # 启动台的性能 / 内存探针（按需，屏外，几秒；grep「launchpad-probe」：扫目录、第一帧、翻页布局、footprint）
 TEST_RUNNER_KITTY_LAUNCHPAD_PROBE=1 xcodebuild -project macos/KittyTools.xcodeproj -scheme KittyTools \
@@ -259,6 +288,9 @@ TEST_RUNNER_KITTY_LAUNCHPAD_FUZZ=20000 xcodebuild -project macos/KittyTools.xcod
 macos/build-dmg.sh
 # Intel 包（Apple 芯片上交叉编；出 _x86_64.dmg / .zip，不写清单）
 ARCH=x86_64 macos/build-dmg.sh
+# GitHub 上的 release 发完、核过之后：原样搬到 GitCode 镜像（国内下载和 App 内更新），换上那边的清单；重跑就是补发。
+# 令牌用户自己存进钥匙串（security add-generic-password -a "$USER" -s kitty-tools-gitcode -w）；DRY_RUN=1 只读不写
+macos/publish-gitcode.sh macos-v<版本>
 
 # 重新生成 App 图标（Resources/AppIcon.icon + 平面 PNG）、菜单栏剪影 / 彩色小图和 DMG 背景（改角色或产品名只改这个脚本；
 # 加一个目录参数另存放大预览，含 ictool 渲的六种图标风格；--layers <目录> 只出分层图标的各层）
@@ -313,7 +345,8 @@ defaults delete com.yy.kitty-tools.native.dev folderAccessRequested
 - 刻意的简化写 `ponytail:` 注释，写明上限和升级路径。
 - commit 格式 `<type>: <description>`，type 取 feat / fix / ui / refactor / docs / perf / build / chore。**标题一行、70 字以内，空一行再写正文**：为什么改、改了什么、怎么验的都写进正文（会话开头会自动带上最近几条提交的标题，写长了每个会话都白读一遍）。旧提交不改。
 - **更新日志（必遵）**：改 `MARKETING_VERSION` 必须在 `macos/KittyTools/Resources/changelog.json` 追加该版本条目，`type` 只允许 feat / fix / perf / ui（refactor / build / chore 不进用户日志）；缺条目时 `build-dmg.sh` 直接中止。0.10.0 起中英两份（`summaryEn`、`textEn`，mac-native §7）。
-- 发布：本仓库 github.com/YyAdnBug/kitty-tools（不碰 Tauri 版的仓库），tag `macos-v*`，正式 release、标 latest，附 DMG、`_arm64.zip` 和更新清单 `macos-update.json`（App 内更新先读 latest 上的清单、读不到再走 API，mac-native §7）；不公证，发布说明固定附「系统设置 › 隐私与安全 › 仍要打开」步骤（只有第一次安装要，之后 App 内更新）。
+- 发布：本仓库 github.com/YyAdnBug/kitty-tools（不碰 Tauri 版的仓库），tag `macos-v*`，正式 release、标 latest，附 DMG、`_arm64.zip` 和更新清单 `macos-update.json`（App 内更新先读 latest 上的清单、读不到再走 API，mac-native §7）；不公证，发布说明固定附「系统设置 › 隐私与安全 › 仍要打开」步骤（只有第一次安装要，之后 App 内更新）。发完再跑 `macos/publish-gitcode.sh <tag>` 搬到 GitCode 镜像 gitcode.com/yyandbug/kitty-tools（国内用户，2026-11-25；往 GitCode 写之前先问用户）。
+- **预发布**（2026-11-27 产品体检 P1「抢先体验」）：同样打包、同样三个文件，`gh release create … --prerelease --latest=false`（不标 latest），版本号就是正式版要用的那个；三五天没大问题就编辑这个 release 去掉 prerelease、标 latest（`gh release edit macos-v<版本> --prerelease=false --latest`），包不重打；预发布不跑 `publish-gitcode.sh`。细节在 `build-dmg.sh` 头部；发预发布同样要用户点头。
 
 ## 给 agent 的工具
 

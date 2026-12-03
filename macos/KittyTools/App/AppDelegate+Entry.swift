@@ -16,12 +16,15 @@ extension AppDelegate {
       statusPicker.panel?.hide()
       noteCapture?.panel.hide()
     }
-    if !clipboardPanel.isVisible { clipboardStore.enforceLimits() }
+    let appearing = !clipboardPanel.isVisible
+    if appearing { clipboardStore.enforceLimits() }
     // 设置 › 剪贴板「面板位置」：屏幕上方（默认）/ 跟随鼠标 / 上次位置（2026-11-04，同翻译浮窗）
     let place = OverlayPanel.placement(
       UserDefaults.standard.string(forKey: Prefs.clipboardPanelPosition),
       hasUserFrame: clipboardPanel.hasUserFrame, mouse: NSEvent.mouseLocation)
     clipboardPanel.toggle(anchor: place.anchor, atTop: place.atTop)
+    // 上次以来没记下来的复制（太大、像密钥），底栏说一次（产品体检 D8）
+    if appearing { clipboardModel.showSkipped(watcher.takeSkipped()) }
   }
 
   func toggleLauncher() {
@@ -66,19 +69,28 @@ extension AppDelegate {
 
   /// 按现在的状态重排主界面（关着的功能、添加的插件、在不在录、钉图、当前生效的快捷键）。appearing：新呼出，直接定大小；
   /// 开着时再呼出一次，高度变了带动画
-  private func refreshHome(appearing: Bool) {
+  func refreshHome(appearing: Bool) {
     let fresh = WhatsNew.current()
+    let layout = Home.Layout.stored()
+    let commands = homeCommandTiles()
+    let sections = Home.sections(
+      state: menuState, keys: hotKeys.bindings.mapValues(\.display),
+      fresh: Set(fresh.flatMap(\.actions)), layout: layout, commands: commands)
     // 底栏「设置」的橙点直接读同步的状态（被观察的：主界面开着时也跟着变，U1）
     homeModel.syncer = noteSyncer
     homeModel.update(
-      Home.sections(
-        state: menuState, keys: hotKeys.bindings.mapValues(\.display),
-        fresh: Set(fresh.flatMap(\.actions))),
+      sections,
       offCount: Home.offCount(
         enabled: Feature.enabled, available: Set(Feature.listed)),
       // 快捷键没反应时人多半先点图标：这时看一眼安全输入（issue #27）
       secureInput: hotKeys.secureInputBlock(),
-      settingsIsNew: WhatsNew.inSettingsOnly(fresh), appearing: appearing)
+      settingsIsNew: WhatsNew.inSettingsOnly(fresh), iconStyle: layout.iconStyle,
+      // 不是功能全关着、而是格子全藏光了（不藏的话有格子）：中间给一颗「编辑主界面…」
+      emptied: sections.isEmpty
+        && !Home.sections(
+          state: menuState, keys: [:], layout: Home.Layout(order: layout.order), commands: commands
+        ).isEmpty,
+      appearing: appearing)
     if appearing {
       homePanel.setContentSize(homeModel.size)
     } else {
@@ -86,10 +98,47 @@ extension AppDelegate {
     }
   }
 
+  /// 放到主界面的启动器命令（issue #60 第 3 批）的格子：这一刻能做事的才有（启动器开着、那条开着、脚本这台 Mac 上有，
+  /// LauncherModel.canRunHotKey）；名字、符号同 设置 › 启动器 › 命令和别名 那张表，色块是命令的家族色，快捷键是给它设的那个。
+  /// 放了命令才建启动器的模型（同命令的快捷键）；脚本还没读过的先读，读完下次打开主界面就有
+  func homeCommandTiles() -> [Home.Tile] {
+    let ids = Home.pinnedCommands()
+    guard Feature.launcher.isOn, !ids.isEmpty else { return [] }
+    _ = launcherPanel
+    if Self.scriptsOn, !scriptLibrary.isLoaded { scriptLibrary.refresh() }
+    let rows = Dictionary(
+      LauncherCommandsSection.rows(scripts: Self.scriptsOn ? scriptLibrary.scripts : []).map {
+        ($0.id, $0)
+      }, uniquingKeysWith: { first, _ in first })
+    return ids.compactMap { id in
+      guard let row = rows[id], launcherModel.canRunHotKey(id) else { return nil }
+      // 脚本头部写的是系统符号就用它（深色模式的半圆、UUID 的数字框）；表情、图片放不进色块，用终端符号
+      var symbol = row.symbol
+      if case .symbol(let name)? = row.icon, NSImage.symbol(name) != nil { symbol = name }
+      return Home.Tile(
+        target: .command(id), title: row.title, symbol: symbol, color: Style.Family.command,
+        key: hotKeys.commandBindings[id]?.display)
+    }
+  }
+
   /// 启动器「cb 关键词」↩（启动器已收起，N9）：呼出剪贴板面板，再把关键词填进它的搜索框
   func searchClipboard(_ keyword: String) {
     if !(clipboardPanel.isVisible && clipboardPanel.isKeyWindow) { toggleClipboard() }
     clipboardModel.query = keyword
+  }
+
+  /// 设置 › 剪贴板「片段」里的「新建片段…」/ 点一行（产品体检 B4）：呼出剪贴板面板、切到片段，弹出面板里现成的编辑框
+  /// （新建片段 / 编辑内容）。设置窗留在后面，面板收起后还在原处
+  func editSnippet(_ id: UUID?) {
+    if !(clipboardPanel.isVisible && clipboardPanel.isKeyWindow) { toggleClipboard() }
+    // 换范围会把选中清回第一条：先换范围再选中
+    clipboardModel.scope = .snippets
+    if let id, let item = clipboardStore.items.first(where: { $0.id == id }) {
+      clipboardModel.select(item)
+      clipboardModel.dialog = .edit(id)
+    } else {
+      clipboardModel.dialog = .newSnippet
+    }
   }
 
   /// 启动器里的内置动作（id 见 LauncherItem.actions，体检 A26）；启动器已收起。和菜单栏走同一个 run
@@ -166,6 +215,7 @@ extension AppDelegate {
       awake: Feature.keepAwake.isOn && keepAwake.sessionEnd != nil,
       statusPresets: StatusPreset.load(),
       statusEntersFirst: UserDefaults.standard.bool(forKey: Prefs.statusScreenHotKeyEntersFirst),
+      statusExitTitle: statusScreen.exitableTitle,
       features: Feature.enabled)
   }
 
@@ -201,6 +251,7 @@ extension AppDelegate {
     case .noteNew: newNote()
     case .noteAll: showNotes()
     case .noteDeck: summonNoteDeck()
+    case .noteFromSelection: noteFromSelection()
     case .launchpad: launchpad.toggle()
     // 按键叫出的（全局快捷键；启动器、主界面里按 ↩——这一刻的事件是按键）：临时当 key，Esc / ←→ / ↩ 能用（U9）。
     // 用鼠标从菜单栏菜单、主界面点的，和点刘海叫出的一样不抢键盘
@@ -210,6 +261,28 @@ extension AppDelegate {
     case .reminderNew: newReminder()
     case .keepAwake: keepAwake.toggle()
     case .appShortcuts: appShortcuts.toggle()
+    }
+  }
+
+  /// 触控板手势做的那一下（插件，issue #59，拍板 B7）：同快捷键——状态屏开着、正在录快捷键时不做；锁着屏、切到了别的用户时也不做
+  /// （全局快捷键这时收不到，触点却照样来：锁着的 Mac 上谁都能四指一点开剪贴板、跑脚本，评审）；前台 App 在快捷键页
+  /// 「在这些 App 里停用」里停了它也不做（启动器命令只跟「全部」）。动作走 run（关着的功能、启动台、主界面它管），命令同命令的快捷键
+  func performGesture(_ target: TrackpadGestureTarget) {
+    guard !statusScreen.isActive, hotKeys.recording == nil, !InputBlock.isSessionAway else {
+      return
+    }
+    let front = NSWorkspace.shared.frontmostApplication?.bundleIdentifier
+    guard !target.isBlocked(by: HotKeyBlock.rule(for: front, in: HotKeyBlock.stored)) else {
+      return
+    }
+    switch target {
+    case .action(let action): run(action)
+    case .command(let id):
+      guard Feature.launcher.isOn else { return }
+      _ = launcherPanel  // 启动器的模型在建面板时接好（同命令的快捷键）
+      launcherModel.runHotKey(id)
+    case .keys(let key): key.map(TrackpadGestures.send)
+    case .system(let action): TrackpadGestures.perform(action)
     }
   }
 
@@ -386,8 +459,22 @@ extension AppDelegate {
 
   /// 打开 设置 › 提醒 并推进到这一条（启动器 ⌘↩、建好之后岛上的「编辑」、菜单栏）
   func openReminder(_ id: String) {
+    // 同 showSyncSettings：path 交给 show 一起设——设置窗挂着表单（确认框、速查表）时它不换页也不推，
+    // 原来先 show 再直接改 path，会把这条推进别的页的栈里、或者把提醒页上开着的删除确认框一起拆掉
+    showSettings(page: .reminders, path: [id])
+  }
+
+  /// 打开 设置 › 提醒 并推进到一条还没存的（启动器一句话认出的重复提醒，产品体检 C4）：预填好，改一处或点「添加」才存。
+  /// 满了同 addReminder：岛上说，不推进（不然点「添加」存不进去、也没人说）
+  func openNewReminder(_ reminder: Reminder) {
+    guard Feature.reminders.isOn else { return }
+    guard Reminder.load().count < Reminder.maxCount else {
+      return island.show(
+        "提醒已经满了", detail: "最多 \(Reminder.maxCount) 条，先到 设置 › 提醒 里删掉几条", tone: .warning)
+    }
     showSettings(page: .reminders)
-    settingsNavigation.path = [id]
+    settingsNavigation.freshReminder = reminder
+    settingsNavigation.path = [reminder.id]
   }
 
   /// 打开这个插件的介绍页（启动器「添加…插件」，插件拍板 A4、插件页改版 G1）：不直接添加，先看清能做什么、要什么授权

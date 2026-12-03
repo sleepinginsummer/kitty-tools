@@ -260,7 +260,7 @@ struct SettingsArchive: Codable, Equatable {
   /// 1 = 第一次发布（0.3.2）时的样子，六类；2 = 加了第七类「便签」（0.5.0），别的没变——格式 1 的文件照常读。
   /// 发布之后再加类别、改字段含义就升它：旧版本读到更新的文件会说「先更新」（0.3.2–0.4.0 读格式 2 的文件就是这样，
   /// 连 0.5.0 起写的每日自动备份也是；不带便签的文件也写 2，不为它另留一条路）。
-  /// 2026-11-05 翻译服务加了两种（系统翻译 apple、有道词典 youdaoDict）**没升**：旧版本整份解码，列表里有新种类时
+  /// 2026-11-05 翻译服务加了两种（系统翻译 apple、有道词典 youdaoDict）、2026-11-27 又加了哔哩哔哩 Index（bilibili），都**没升**：旧版本整份解码，列表里有新种类时
   /// 报 unreadable（那句话本来就写了「或者来自更新版本」），不会悄悄丢东西；不含新种类的文件旧版本照常能读
   static let currentFormat = 2
   /// 文件再大就不读、不写（只有设置时几 KB；带上片段、收藏、生词本也很少过 1 MB，单条文字最大 5 MB）。
@@ -316,6 +316,8 @@ struct SettingsArchive: Codable, Equatable {
     kinds[Prefs.launcherAppAliases] = .text
     kinds[Prefs.launcherCommandsOff] = .text
     kinds[Prefs.launcherCommandHotKeys] = .text
+    // 触控板手势绑的命令编号是脚本的路径，九行长一点就过了 string 的 4096 字
+    kinds[Prefs.trackpadGestureBindings] = .text
     // 启动台的布局是用户的数据，不按字符串的 4096 字上限走，也不「文件里没有就删本机的」：单独收（capture / sanitized /
     // apply 里那三处），和状态屏的状态列表一个待遇
     kinds[Prefs.launchpadLayout] = nil
@@ -915,7 +917,7 @@ struct SettingsArchive: Codable, Equatable {
   }
 
   /// 导入「设置」后哪些隐私保护会比现在弱（导入前橙字逐条说；没有就是空的）：不再过滤疑似密钥、剪贴板不记录的 App 变少、
-  /// 新打开复制即译。文件里没有的键按默认值算
+  /// 新打开复制即译、新打开抢先体验（产品体检 P1 评审）。文件里没有的键按默认值算
   func privacyLosses(comparedTo defaults: UserDefaults = .standard) -> [String] {
     guard preferences != nil else { return [] }
     var losses: [String] = []
@@ -946,6 +948,11 @@ struct SettingsArchive: Codable, Equatable {
     let emoji = Prefs.emojiPackDownloads
     if incoming(emoji) as? Bool != false, !local(emoji) {
       losses.append(String(localized: "会自动下载挑的表情的动画"))
+    }
+    // 抢先体验（产品体检 P1）：从关变开 = 会收到、装上还没正式发布的版本
+    let early = Prefs.updateEarlyAccess
+    if incoming(early) as? Bool == true, !defaults.bool(forKey: early) {
+      losses.append(String(localized: "会打开抢先体验"))
     }
     return losses
   }

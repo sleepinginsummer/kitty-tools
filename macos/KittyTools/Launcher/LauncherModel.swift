@@ -233,6 +233,8 @@ import UniformTypeIdentifiers
     return (aliases, items)
   }
   @ObservationIgnored var appsScannedAt: Date?
+  /// 空搜索框的「常用」此刻列的是系统记的常用 App（还没有使用记录，home()）：这几行没有记录可删，不给 ⌘⌫「从常用中移除」
+  @ObservationIgnored var suggestsApps = false
   /// 上次扫描时各应用程序目录的修改时间：呼出时变了就重扫（体检 B31）
   @ObservationIgnored var appsSignature: [Date?] = []
   /// 正在后台扫 App 目录（P3）：扫完换上；扫的时候再要不重复起
@@ -269,6 +271,8 @@ import UniformTypeIdentifiers
   @ObservationIgnored var createReminder: (Reminder) -> Void = { _ in }
   @ObservationIgnored var toggleReminder: (String) -> Void = { _ in }
   @ObservationIgnored var openReminder: (String) -> Void = { _ in }
+  /// 推进设置 › 提醒 的详情页，这一条预填好、还没存（「提醒 每天9点 吃药」，产品体检 C4）
+  @ObservationIgnored var openNewReminder: (Reminder) -> Void = { _ in }
   /// 「添加…插件」（2026-11-12 拍板 A4）：打开 设置 › 全部插件 里它的介绍页（2026-11-17 插件页改版 G1；原来是 设置 › 通用 › 功能 那张卡）（AppDelegate 给）
   @ObservationIgnored var offerPlugin: (Feature) -> Void = { _ in }
   /// 「awake …」（保持唤醒插件 B2）：手动开着时还剩多久（没开 nil）、开一段（结束时刻，nil = 无限期；行上的说法）、停掉
@@ -450,6 +454,10 @@ import UniformTypeIdentifiers
   /// 带对象模式列哪些（正在运行的 App / 可推出的宗卷）；单测、截图自检换成固定的
   @ObservationIgnored var commandTargets: @MainActor (SystemCommands.Verb) -> [LauncherItem] =
     SystemCommands.targets(for:)
+  /// App 那一行的 ⌘K 里退出 / 隐藏 / 强制退出（产品体检 C1）：这个路径上的 App 在不在运行、能做哪几样；单测、截图自检换成固定的
+  @ObservationIgnored var runningApp:
+    @MainActor (String) -> (path: String, verbs: [SystemCommands.Verb])? =
+      SystemCommands.running(at:)
   /// 这次带对象模式列出来的：进模式时列一次，之后打字只过滤，列表不跟着重排
   @ObservationIgnored var commandItems: (verb: SystemCommands.Verb, items: [LauncherItem])?
   /// kill / port 空格列哪些进程（ps、lsof 在进程外跑，异步到）；单测、截图自检换成固定的，不跑命令
@@ -462,6 +470,20 @@ import UniformTypeIdentifiers
   @ObservationIgnored var historyItems: () -> [LauncherItem] = { BrowserHistory.shared.items }
   /// 浏览器书签的行（开着书签开关、装着的各家合起来，按文件修改时间缓存）；单测、截图自检换成固定的
   @ObservationIgnored var bookmarkItems: () -> [LauncherItem] = { Bookmarks.items() }
+  /// Safari 书签读成什么样（产品体检 C2，「允许读取 Safari 书签」那一行看它）：没提示过、书签开着 Safari、装着时才读，
+  /// 别的 nil。单测、截图自检换成固定的
+  @ObservationIgnored var safariStatus: () -> Browsers.Status? = {
+    guard !UserDefaults.standard.bool(forKey: Prefs.launcherSafariAccessHinted),
+      let safari = Browsers.bookmarkBrowsers().first(where: { $0.format == .safari })
+    else { return nil }
+    return Bookmarks.status(of: safari)
+  }
+  /// 记下「提示过了」（这次打开露过那一行，收起时；或者读得到了，不用提示）；单测、截图自检里什么都不做
+  @ObservationIgnored var markSafariHinted: () -> Void = {
+    UserDefaults.standard.set(true, forKey: Prefs.launcherSafariAccessHinted)
+  }
+  /// 这次打开露过那一行：这次里一直留着（打字时不忽隐忽现），收起时记下、以后不再出
+  @ObservationIgnored var showsSafariHint = false
   /// 呼出时读 / 重读浏览历史和 Firefox 书签（进程外，读完才返回；返回换没换上新的）；单测、截图自检里什么都不做
   @ObservationIgnored var refreshHistory: () async -> Bool = {
     await BrowserHistory.shared.refresh()
@@ -552,8 +574,11 @@ import UniformTypeIdentifiers
       appsScannedAt = .now
       engines = { WebSearch.defaults }
       processTargets = { _ in [] }
+      runningApp = { _ in nil }
       historyItems = { [] }
       bookmarkItems = { [] }
+      safariStatus = { nil }
+      markSafariHinted = {}
       refreshHistory = { false }
       fetchRates = { nil }
       showsFrequent = { true }

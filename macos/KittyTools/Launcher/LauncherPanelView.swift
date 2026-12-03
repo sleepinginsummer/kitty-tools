@@ -10,7 +10,7 @@
 // 底栏 36（N8，对标 Raycast）：左边选中项的种类（16 pt 家族色块 + 种类名；收藏、移除常用时换成就地提示，移除带
 // 「撤销 ⌘Z」），右边「主动作 ↩」（品牌粉实心键帽）·「操作 ⌘K」，都能点；⌘K 动作菜单（共用 ActionMenu）锚在右下，
 // 开着时面板至少高到放得下它。没有图钉、齿轮（⌘, 照样开设置）。有新版本时左边种类后面常驻「更新到 x」（UpdateBarHint）。
-// 面板高度随行数伸缩（带动画），顶边不动。空搜索框里一行都没有时（没收藏、没用过，或关了「列出常用」）只剩搜索框（isBare）。
+// 面板高度随行数伸缩（带动画），顶边不动。空搜索框里一行都没有时（没收藏、没用过、系统也没记过用哪些 App，或关了「列出常用」）只剩搜索框（isBare）。
 // 状态和操作都在 LauncherModel。⌘Y 快速查看的预览卡（LauncherQuickLookView）也在这里。
 // 脚本命令（2026-11-07）：行图标是头部写的 emoji / SF 符号 / 图片，没写是命令家族紫的 terminal 色块，右侧「脚本」；
 // 从网上下载的脚本第一次跑之前，列表换成它的全文（ScriptReviewView：等宽字、能滚，上面一句写明以用户的身份运行、
@@ -229,7 +229,7 @@ struct LauncherPanelView: View {
       CommandTextField(
         text: model.showsActions ? $model.actionQuery : $model.query,
         placeholder: model.showsActions
-          ? String(localized: "搜索操作") : String(localized: "搜索 App、网址、命令或文件"), fontSize: 20,
+          ? String(localized: "搜索操作") : String(localized: "搜索 App、算式；空格开头搜文件"), fontSize: 20,
         romanOnly: romanInput, onCommand: model.handleCommand)
     }
   }
@@ -397,9 +397,11 @@ struct LauncherPanelView: View {
 
   /// 看脚本全文时的底栏：左边写这是什么，右边「运行 ↩」「返回 Esc」
   @ViewBuilder private var reviewBar: some View {
-    HStack(spacing: 8) {
+    HStack(spacing: 10) {
       KindTile(
-        symbol: "exclamationmark.shield.fill", color: Color(nsColor: .systemOrange), size: 16)
+        symbol: "exclamationmark.shield.fill", color: Color(nsColor: .systemOrange), size: 16
+      )
+      .frame(width: 24)
       Text("从网上下载的脚本").foregroundStyle(.secondary)
     }
     .accessibilityElement(children: .combine)
@@ -426,8 +428,9 @@ struct LauncherPanelView: View {
 
   /// 全文输出那一页的底栏：跑完是「粘贴 ↩」「复制 ⌘C」「返回 Esc」，还在跑时只有「停止 Esc」
   @ViewBuilder private func outputBar(_ output: LauncherModel.ScriptOutput) -> some View {
-    HStack(spacing: 8) {
+    HStack(spacing: 10) {
       KindTile(symbol: "terminal.fill", color: Style.Family.command, size: 16)
+        .frame(width: 24)
       Text("脚本输出").foregroundStyle(.secondary)
     }
     .accessibilityElement(children: .combine)
@@ -500,8 +503,10 @@ struct LauncherPanelView: View {
       }
       .transition(reduceMotion ? .opacity : AnyTransition(.blurReplace))
     } else if let selected = model.selectedItem, model.notice == nil {
-      HStack(spacing: 8) {
+      // 色块放进和行图标一样宽的格子、间距同行：中心对上结果行的图标那一列，字对上行的标题（产品体检 V7）
+      HStack(spacing: 10) {
         KindTile(symbol: selected.familySymbol, color: selected.familyColor, size: 16)
+          .frame(width: 24)
         Text(selected.kindTitle).foregroundStyle(.secondary)
       }
       .accessibilityElement(children: .combine)
@@ -857,7 +862,8 @@ extension LauncherItem {
     case .prompt where target.hasPrefix(LauncherModel.awakePrefix): SettingsPage.keepAwake.symbol
     case .calculation: "equal"
     case .path where contentType?.conforms(to: .volume) == true: "externaldrive.fill"
-    case .prompt where target == FileSearch.accessTarget: "lock.open.fill"
+    case .prompt where LauncherModel.accessTargets.contains(target): "lock.open.fill"
+    case .prompt where target == FileSearch.spotlightTarget: "gearshape.fill"
     case .prompt where target.hasPrefix("file-"): "doc.text.magnifyingglass"
     case .prompt where target.hasPrefix("system-"):
       SystemCommands.Verb(rawValue: String(target.dropFirst("system-".count)))?.symbol ?? "power"
@@ -906,8 +912,9 @@ extension LauncherItem {
     case .url where isSettingsPane: Style.Family.general
     case .url: Style.Family.url
     // 配置 / 授权问题用橙色（Whisker §3 语义色）
-    case .prompt where target == FileSearch.accessTarget: Color(nsColor: .systemOrange)
-    case .prompt where target.hasPrefix("file-"): Style.Family.general
+    case .prompt where LauncherModel.accessTargets.contains(target): Color(nsColor: .systemOrange)
+    case .prompt where target.hasPrefix("file-") || target == FileSearch.spotlightTarget:
+      Style.Family.general
     case .search, .prompt: Style.Family.search
     case .calculation: Style.Family.keyboard
     case .clip: Style.Family.clipboard
@@ -939,10 +946,10 @@ extension LauncherItem {
       String(localized: "launcher.kind.translate", defaultValue: "翻译", comment: "启动器行右侧的类型")
     case .prompt where target == "translate-fy":
       String(localized: "launcher.kind.translate", defaultValue: "翻译", comment: "启动器行右侧的类型")
-    case .url where isSettingsPane:
+    case .url where isSettingsPane, .prompt where target == FileSearch.spotlightTarget:
       String(localized: "launcher.kind.settings", defaultValue: "设置", comment: "启动器行右侧的类型")
     case .url: String(localized: "launcher.kind.url", defaultValue: "网址", comment: "启动器行右侧的类型")
-    case .prompt where target == FileSearch.accessTarget:
+    case .prompt where LauncherModel.accessTargets.contains(target):
       String(localized: "launcher.kind.access", defaultValue: "授权", comment: "启动器行右侧的类型")
     case .prompt where target == ExchangeRates.promptTarget:
       String(localized: "launcher.kind.rates", defaultValue: "汇率", comment: "启动器行右侧的类型")

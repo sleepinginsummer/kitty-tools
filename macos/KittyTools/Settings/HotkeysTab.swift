@@ -6,6 +6,8 @@
 // 截图功能关着时不列，录屏那一行跟着录制功能；第二组底下「全部恢复默认」（第五轮体检 U5：先存一份旧的，岛上给「撤销」）。
 // 剪贴板、启动器、翻译浮窗里的按键不写进页里，一句话 +「查看全部快捷键…」打开速查表（N11）。
 // 最下面「在这些 App 里停用」（HotKeyBlockSection，2026-11-10）。
+// 功能页第一组的「快捷键 ›」（HotKeysLink，产品体检 B5）点过来时滚到那一族的那一节、节标题描一圈强调色（navigation.focusedHotKeys，
+// 同「全部插件」的 focusedPlugin）：录制框只在这一页，功能页上不另放。
 
 import SwiftUI
 
@@ -14,14 +16,43 @@ struct HotkeysTab: View {
   /// 那一行为什么空着（E9；截图自检摆出橙字时换掉，不碰真的偏好和键盘布局）
   var withheld: (HotKeyAction) -> String? = { $0.withheldNote }
   @Environment(Island.self) private var island: Island?
+  /// 截图自检单独画一页时没有导航状态
+  @Environment(SettingsNavigation.self) private var navigation: SettingsNavigation?
 
   var body: some View {
+    ScrollViewReader { proxy in
+      form
+        .onChange(of: navigation?.focusedHotKeys, initial: true) {
+          guard let feature = navigation?.focusedHotKeys,
+            let key = HotKeyAction.sections.first(where: { Self.holds($0, feature) })?.key
+          else { return }
+          // 晚一拍再滚（同全部插件页）：页面刚换过来时表单的行还没排好，当场滚不动；描边留一会儿就收
+          Task {
+            try? await Task.sleep(for: .milliseconds(150))
+            proxy.scrollTo(key, anchor: .top)
+            try? await Task.sleep(for: .seconds(2))
+            if navigation?.focusedHotKeys == feature { navigation?.focusedHotKeys = nil }
+          }
+        }
+    }
+  }
+
+  /// 这一节里有没有这个功能的快捷键
+  private static func holds(_ section: HotKeyAction.Section, _ feature: Feature) -> Bool {
+    section.actions.contains { $0.feature == feature }
+  }
+
+  private var form: some View {
     Form {
       ForEach(HotKeyAction.sections, id: \.title) { section in
-        Section(section.title) {
+        Section {
           ForEach(section.actions, id: \.self) {
             HotKeyRow(target: .global($0), center: center, withheld: withheld)
           }
+        } header: {
+          Text(section.title)
+            .id(section.key)
+            .settingsHighlight(navigation?.focusedHotKeys.map { Self.holds(section, $0) } ?? false)
         }
       }
       if Feature.screenshot.isOn {
@@ -94,19 +125,74 @@ struct HotkeysTab: View {
   }
 }
 
-/// 一行快捷键：色块 + 名字（出问题时下面一行橙字）+ 录制器
-private struct HotKeyRow: View {
-  let target: KeyTarget
-  let center: HotKeyCenter
-  let withheld: (HotKeyAction) -> String?
-  @State private var message: String?
+/// 功能页第一组的「快捷键 ›」（产品体检 B5）：行尾是这一族主快捷键的键帽（只读，没设就不画），点了换到快捷键页、
+/// 滚到这一族那一节描一圈。不在功能页上另放录制框（两处各一个，改了一处另一处要跟）
+struct HotKeysLink: View {
+  let feature: Feature
+  @Environment(SettingsNavigation.self) private var navigation: SettingsNavigation?
 
   var body: some View {
+    SettingsPushRow(
+      title: SettingsPage.hotkeys.titleResource,
+      keys: HotKeyAction.primary(of: feature)?.hotKey?.display
+    ) {
+      navigation?.page = .hotkeys
+      navigation?.focusedHotKeys = feature
+    }
+  }
+}
+
+/// 一行快捷键：色块 + 名字（出问题时下面一行橙字）+ 录制器。插件页第一组也用它（产品体检 A4：启动台、没有刘海时的刘海岛
+/// 添加了就落到这一行）：给了 label 就不画色块、行名写 label（页头已经是这个插件的色块）
+struct HotKeyRow: View {
+  let target: KeyTarget
+  let center: HotKeyCenter
+  var withheld: (HotKeyAction) -> String? = { $0.withheldNote }
+  var label: LocalizedStringResource? = nil
+  @State private var message: String?
+  /// 主界面藏掉的格子（右键「在主界面显示」，issue #60）
+  @AppStorage(Prefs.homeHidden) private var homeHidden = ""
+
+  /// 插件页第一组那一行的行名（显式 key：页名「快捷键」英文是复数）
+  static let pluginLabel = LocalizedStringResource(
+    "plugin.hotKey", defaultValue: "快捷键", comment: "插件设置页第一组那一行：打开这个插件的快捷键录制框")
+
+  var body: some View {
+    row
+      // 右键「在主界面显示」（issue #60；#59 以后的「拷贝网址」到时候并排放在这里）：主界面里列的动作才有。录制框自己的右键菜单
+      // （恢复默认、清除）照旧，点在录制框上出它的
+      .contextMenu {
+        if case .command(let id, _) = target {
+          Toggle(
+            "在主界面显示",
+            isOn: Binding {
+              Home.pinnedCommands().contains(id)
+            } set: {
+              Home.setPinned(id, $0)
+            })
+        } else if case .global(let action) = target, !Home.unlisted.contains(action) {
+          Toggle(
+            "在主界面显示",
+            isOn: Binding {
+              !Home.Layout.ids(homeHidden).contains(action.rawValue)
+            } set: { isOn in
+              let hidden = Set(Home.Layout.ids(homeHidden))
+              homeHidden = Home.Layout.text(
+                hidden: isOn
+                  ? hidden.subtracting([action.rawValue]) : hidden.union([action.rawValue]))
+            })
+        }
+      }
+  }
+
+  private var row: some View {
     HStack(spacing: 10) {
-      KindTile(symbol: symbol, color: color, size: 20)
-        .accessibilityHidden(true)
+      if label == nil {
+        KindTile(symbol: symbol, color: color, size: 20)
+          .accessibilityHidden(true)
+      }
       VStack(alignment: .leading, spacing: 2) {
-        Text(title)
+        if let label { Text(plain: label) } else { Text(title) }
         // 录制时的提示和注册不上的原因都写（录上连按两下时两样可能同时有：提醒 + 缺授权）
         ForEach(problems, id: \.self) { problem in
           Text(problem)
@@ -133,6 +219,8 @@ private struct HotKeyRow: View {
     case .global(let action): action.rowTitle
     case .shot(let key): key.title
     case .command(_, let title): title
+    // 快捷键页不列触控板手势发的键
+    case .gesture: target.title
     }
   }
 
@@ -140,7 +228,7 @@ private struct HotKeyRow: View {
     switch target {
     case .global(let action): action.symbol
     case .shot(let key): key.symbol
-    case .command: "terminal.fill"
+    case .command, .gesture: "terminal.fill"
     }
   }
 
@@ -148,7 +236,7 @@ private struct HotKeyRow: View {
     switch target {
     case .global(let action): action.color
     case .shot: Style.Family.screenshot
-    case .command: Style.Family.command
+    case .command, .gesture: Style.Family.command
     }
   }
 

@@ -42,7 +42,7 @@ struct SettingsListTests {
       pages == [
         .general, .clipboard, .launcher, .translate, .screenshot, .record, .plugins, .notes,
         .reminders, .statusScreen, .launchpad, .dockPreview, .finderMenu, .keepAwake,
-        .bluetoothSnooze, .smoothScroll, .appShortcuts, .keyRemapping, .island,
+        .bluetoothSnooze, .smoothScroll, .appShortcuts, .keyRemapping, .trackpadGestures, .island,
         .hotkeys, .about,
       ])
     // 分组盖住侧栏里的每一页（插件的页算「插件」那一行）、和 allCases 同序
@@ -337,9 +337,10 @@ struct SettingsListTests {
     #expect(OnboardingView.granted([]))
   }
 
-  /// 引导第二屏只讲勾上的功能用得着的授权（功能管理 M6）：新装那四样两项都要；只勾便签、提醒、启动台一项都不要（跳过这一屏）；
-  /// 状态屏只要辅助功能；顺序固定
-  @Test func onboardingAsksOnlyNeededPermissions() {
+  /// 引导第二屏只讲勾上的功能用得着的授权（功能管理 M6）：新装那五个功能两项都要；只勾便签、提醒、启动台一项都不要（跳过这一屏）；
+  /// 状态屏只要辅助功能；顺序固定。插件的读 Plugin.swift 的声明（产品体检 A3）：访达右键要访达扩展、睡眠关蓝牙要蓝牙；
+  /// 只在打开某个开关时才要的（刘海岛的日历、访达右键的 ⌘X 要的辅助功能）不算
+  @MainActor @Test func onboardingAsksOnlyNeededPermissions() {
     #expect(OnboardingView.permissions(for: Feature.core) == [.accessibility, .screenRecording])
     #expect(OnboardingView.permissions(for: [.notes, .reminders, .launchpad]).isEmpty)
     #expect(OnboardingView.permissions(for: []).isEmpty)
@@ -347,6 +348,11 @@ struct SettingsListTests {
     #expect(OnboardingView.permissions(for: [.clipboard]) == [.accessibility])
     #expect(
       OnboardingView.permissions(for: [.dockPreview]) == [.accessibility, .screenRecording])
+    #expect(OnboardingView.permissions(for: [.finderMenu]) == [.finderExtension])
+    #expect(OnboardingView.permissions(for: [.island]).isEmpty)
+    #expect(
+      OnboardingView.permissions(for: [.screenshot, .finderMenu, .bluetoothSnooze, .smoothScroll])
+        == [.accessibility, .screenRecording, .bluetooth, .finderExtension])
   }
 
   /// 点「开始使用」时登录项怎么改（E1）：动过勾选框才照它来（重看时状态是「要批准」、勾选框显示没勾，没动它不取消注册）；

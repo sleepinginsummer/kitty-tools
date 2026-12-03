@@ -76,10 +76,10 @@ struct ProviderSigningTests {
     #expect(TranslateServiceStore.defaults.map(\.isEnabled) == [true])
     let ai = TranslateService.newAI()
     let store = TranslateServiceStore(services: [.builtin(.baidu), ai])
-    #expect(store.services.map(\.id) == ["baidu", ai.id])  // 不再自动补齐 11 个内置
-    // 10 个没加的内置（系统翻译只在 macOS 26 起列出来，2026-11-05）
+    #expect(store.services.map(\.id) == ["baidu", ai.id])  // 不再自动补齐 12 个内置
+    // 11 个没加的内置（系统翻译只在 macOS 26 起列出来，2026-11-05；2026-11-27 加了哔哩哔哩 Index）
     #expect(
-      store.missingBuiltins.count == (AppleTranslation.isAvailable ? 10 : 9)
+      store.missingBuiltins.count == (AppleTranslation.isAvailable ? 11 : 10)
         && !store.missingBuiltins.contains(.baidu))
     #expect(store.missingBuiltins.contains(.youdaoWeb))
     #expect(!store.missingBuiltins.contains(.ai))

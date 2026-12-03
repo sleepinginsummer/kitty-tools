@@ -30,8 +30,11 @@ extension LauncherModel {
     if let commandRequest, commandRequest.terms.isEmpty {
       return [Group(row: 0, title: commandRequest.verb.groupTitle)]
     }
-    return fileRequest?.terms.isEmpty == true
-      ? [Group(row: 0, title: String(localized: "最近打开和下载的文件"))] : []
+    guard fileRequest?.terms.isEmpty == true else { return [] }
+    // 还没问过授权时那一行排在最前（产品体检 B2）：分组标题接在它下面，只剩它一行时不要标题
+    let row = results.first?.target == FileSearch.accessTarget ? 1 : 0
+    return row < max(results.count, 1)
+      ? [Group(row: row, title: String(localized: "最近打开和下载的文件"))] : []
   }
 
   /// 第一个分组标题
@@ -80,8 +83,9 @@ extension LauncherModel {
       apps = scanned
       appsSignature = signature
       appsScannedAt = .now
+      // 空搜索框还一行都没有（新装第一次呼出时还没扫完）也重排：系统记的常用 App 要等扫完才有（A2）
       if isShown, !userMovedSelection, armed == nil, fileRequest == nil, commandRequest == nil,
-        !query.trimmingCharacters(in: .whitespaces).isEmpty
+        !query.trimmingCharacters(in: .whitespaces).isEmpty || results.isEmpty
       {
         search()
       }
@@ -142,6 +146,10 @@ extension LauncherModel {
   /// App 目录超过 5 分钟就趁没人看时重扫（接住子文件夹里的升级、改名）
   func didHide(now: Date = .now) {
     isShown = false
+    if showsSafariHint {
+      showsSafariHint = false
+      markSafariHinted()
+    }
     // 在文件搜索 / 路径模式里对着一个文件、文件夹做了事（打开、在访达中显示、在终端中打开、复制、拷贝，不管从哪个入口）：
     // 同一次搜索常要连开几个。⌥↩ 在访达里搜、⌃↩ 网页搜索、⌘, 这些不对着文件的照旧清空
     let ranFile = (fileRequest != nil || pathRequest != nil) && lastRun.map(isPathRow) == true
@@ -231,7 +239,11 @@ extension LauncherModel {
     definitionTask?.cancel()
     // 「命令」表（拍板 C3 C4）：开头是改过的别名的换回原关键词交给原来那一套；原关键词改掉了 / 关掉的挡掉
     let settings = commandSettings()
-    let (command, blocked) = LauncherCommands.canonical(query, settings: settings)
+    var (command, blocked) = LauncherCommands.canonical(query, settings: settings)
+    // 中文叫法接空格（「退出 微信」「文件 报告」，产品体检 B3）：被脚本、网页搜索关键词、整句对得上的 App 占着时让给它们
+    if let spoken = LauncherCommands.spoken(command, settings: settings), !spokenTaken(query) {
+      command = spoken
+    }
     func allowed(_ id: String) -> Bool { settings.isOn(id) && !blocked.contains(id) }
     // 打字路过 ip（「iphone」）时还没查完的不要了
     if !(allowed("builtin:ip") && IPAddresses.matches(command)) { cancelIPLookups() }
@@ -395,10 +407,36 @@ extension LauncherModel {
     }
     // 菜单项不当默认选中的第一行（↩ 不会误按下菜单里的命令）：前面一条本地结果都没有时排到兜底搜索后面
     let head = leading + aliasedApps + aliased + ordered + trailing
-    let tail = tx + history + partialPrompts + offers + fallback
-    results =
+    // 没有本地结果：兜底后面一行「在文件里搜「x」」，↩ 才去查（产品体检 B1；普通搜索照旧不混排文件）。排在兜底后面：
+    // 没有本地结果时 ↩ 照旧是网页搜索，默认只有一个兜底，它就在第 2 行
+    let files =
+      head.isEmpty && !explicit && settings.isOn("builtin:open")
+      ? [FileSearch.searchItem(for: query)].compactMap { $0 } : []
+    let tail = tx + history + partialPrompts + offers + fallback + files
+    var rows =
       (head.isEmpty ? tail + menus : head + menus + tail).filter { seen.insert($0.id).inserted }
+    // 书签开着 Safari、没给完全磁盘访问权限：插在第 2 行提示一次去授权（产品体检 C2；↩ 按不到它、又一定看得见）。
+    // 别的结果一行都没有时不加：不然它被默认选中，↩ 直接打开系统设置
+    if longEnough, !rows.isEmpty, showsSafariHint || safariWantsHint() {
+      showsSafariHint = true
+      rows.insert(Self.safariAccessItem, at: 1)
+    }
+    results = rows
     if let invocation { startList(invocation) }
+  }
+
+  /// 「退出 微信」这类中文叫法接空格的一句被别的占着（产品体检 B3）：带参数的脚本（别名或名字）、网页搜索的关键词，
+  /// 或者整句就对得上一个 App、内置动作、系统命令、脚本（「退出 kitty」是退出 Kitty Tools，「推出 全」是推出全部磁盘）。
+  /// 只打了「退出 」时不看最后这一样：「退出」两个字本身就对得上「退出 Kitty Tools」，要的是列出来（同 quit 空格）
+  private func spokenTaken(_ query: String) -> Bool {
+    if ScriptCommand.invocation(for: query, in: activeScripts, alias: scriptAlias) != nil
+      || WebSearch.keywordItem(for: query, engines: engines()) != nil
+    {
+      return true
+    }
+    guard query.split(whereSeparator: \.isWhitespace).count > 1 else { return false }
+    let local = searchableApps.items + builtIns + systemItems + scriptItems
+    return local.contains { LauncherMatch.score(query, item: $0) > 0 }
   }
 
   /// 前台 App 的菜单项里对上 query 的（N3，MenuSearch）：读过、没过期的直接过滤；没读过、过期了在后台读一次（读完开着就
@@ -701,6 +739,26 @@ extension LauncherModel {
   /// 路径模式里「在访达中打开」的行（目标是这个前缀 + 目录）、「允许读取外接盘」那一行
   static let pathOpenPrefix = "path-open:"
   static let pathVolumes = "path-volumes"
+  /// Safari 书签读不了、还没提示过（产品体检 C2）；读得到了（已经有权限）顺手记成提示过，以后每打一个字不再查
+  private func safariWantsHint() -> Bool {
+    switch safariStatus() {
+    case .needsAccess: return true
+    case .read:
+      markSafariHinted()
+      return false
+    default: return false
+    }
+  }
+
+  /// 「允许读取 Safari 书签」那一行（产品体检 C2）：↩ 打开系统设置的完全磁盘访问权限
+  static let safariAccessTarget = "safari-access"
+  static var safariAccessItem: LauncherItem {
+    LauncherItem(
+      kind: .prompt, target: safariAccessTarget, title: String(localized: "允许读取 Safari 书签"),
+      subtitle: String(localized: "↩ 打开系统设置 › \(Permissions.privacyPane) › 完全磁盘访问权限"))
+  }
+  /// 授权提示的几行（橙色锁、行尾「授权」）
+  static let accessTargets: Set<String> = [FileSearch.accessTarget, safariAccessTarget]
 
   /// ⇧Tab：路径模式里回到上一级
   func goUpPath() {
@@ -790,11 +848,11 @@ extension LauncherModel {
     let selected = results.indices.contains(selection) ? results[selection].id : nil
     var seen = Set<String>()
     let aliased = named.filter { searchable.aliases.exactlyMatches($0, query: whole) }
-    results = (aliased + named + found + [folderHint].compactMap { $0 }).filter {
-      seen.insert($0.id).inserted
-    }
-    emptyText =
-      request.terms.isEmpty ? String(localized: "最近没有打开或下载的文件") : String(localized: "没有匹配的文件")
+    // 授权提示：还没问过排第一、问过的排最后；一个文件都没有时接「打开 Spotlight 设置」（产品体检 B2）
+    results = (aliased + named + FileSearch.rows(found, hint: folderHint, terms: request.terms))
+      .filter { seen.insert($0.id).inserted }
+    // 带词搜不到时有「打开 Spotlight 设置」那一行，只有最近的文件会是空的
+    emptyText = String(localized: "最近没有打开或下载的文件")
     selectionMotion = .instant
     selection =
       request == shownFileRequest && userMovedSelection
@@ -864,7 +922,8 @@ extension LauncherModel {
   }
 
   /// 「提醒 …」那几行（纯函数）：认出了时间的先是「建一条」，再是已有的提醒——没写别的时全列，写了的只列标题里带着这些字的；
-  /// 认不出、已经过了、写的是重复的给一行提示，排在已有的后面（「提醒 眼睛」是在找那一条，↩ 落在它上面）
+  /// 认出是重复的（「每天9点 吃药」）先是「新建提醒：吃药…」，↩ 推进详情页（产品体检 C4）；
+  /// 认不出、已经过了、认不出是哪种重复的给一行提示，排在已有的后面（「提醒 眼睛」是在找那一条，↩ 落在它上面）
   static func reminderItems(
     _ rest: String, list: [Reminder], now: Date, calendar: Calendar = .current
   ) -> [LauncherItem] {
@@ -880,6 +939,13 @@ extension LauncherModel {
             kind: .reminder, target: "", title: String(localized: "提醒我：\(parsed.title)"),
             subtitle: when,
             payload: rest))
+      } else if let draft = ReminderPhrase.repeating(rest, now: now, calendar: calendar) {
+        // 重复的（产品体检 C4）：不直接建，↩ 带着认出来的推进详情页、点「添加」才存
+        create.append(
+          LauncherItem(
+            kind: .prompt, target: Self.reminderRepeat,
+            title: String(localized: "新建提醒：\(draft.title)…"),
+            subtitle: draft.schedule.summary(now: now, calendar: calendar), payload: rest))
       } else {
         let repeating = ReminderPhrase.isRepeating(ReminderPhrase.halfWidth(rest))
         hint.append(
@@ -914,6 +980,8 @@ extension LauncherModel {
 
   /// 「提醒 …」认不出时那一行提示的目标（↩ 什么都不做，只响提示音）
   static let reminderHint = "reminder-hint"
+  /// 「提醒 每天9点 吃药」那一行的目标（产品体检 C4）：↩ 推进设置 › 提醒 的详情页，预填好、还没存
+  static let reminderRepeat = "reminder-repeat"
 
   /// 「添加…插件」那一行的目标前缀（后面是 Feature.rawValue）
   static let pluginPrefix = "plugin-"
@@ -1011,7 +1079,8 @@ extension LauncherModel {
         return LauncherItem(
           kind: .prompt, target: pluginPrefix + plugin.rawValue,
           title: String(localized: "添加「\(plugin.page.title)」插件"),
-          subtitle: plugin.blurb)
+          // 没有刘海屏时刘海岛换一套不说「点刘海」的（产品体检 A4）
+          subtitle: String(localized: plugin.blurb(notch: Island.notchScreen != nil)))
       }
   }
   /// 下拉参数的一个选项那一行（第三轮 C1）：目标是「前缀 脚本路径⏎第几个参数⏎第几个选项」
@@ -1147,11 +1216,15 @@ extension LauncherModel {
   }
 
   /// 空查询（体检 A22 D13）：先「收藏」（按加入顺序），再按全局使用分（14 天衰减）用「常用」补足到 8 行；
-  /// 都只留还能还原的（App 还在、文件还在）。设置里关掉「列出常用」时只有收藏（issue #2；使用记录照记、照样给排序加成）
+  /// 都只留还能还原的（App 还在、文件还在）。设置里关掉「列出常用」时只有收藏（issue #2；使用记录照记、照样给排序加成）。
+  /// 还原得出来的常用一条都没有（新装、清空过、记的都还原不出来）时，「常用」先列这台 Mac 上系统记的最常用的 App（产品体检 A2：
+  /// 第一次按 ⌥Space 不再只有一个空框），用过一次就换成自己的记录。这次呼出里 ⌘⌫ 移除过（forgotten）就不换：删掉最后一条时
+  /// 首页突然冒出另一列会吓人（评审）
   private func home() -> [LauncherItem] {
     let actions = builtIns
     var items = favorites(actions)
     favoriteCount = items.count
+    suggestsApps = false
     guard showsFrequent() else { return items }
     // 从书签 / 快捷链接打开的只从它们现在的列表里找（issue #10）：源头删了就不列，记录留着、加回来照旧
     lazy var listed = bookmarkItems() + WebSearch.quicklinkItems(engines: engines())
@@ -1164,7 +1237,23 @@ extension LauncherModel {
       guard let item = restored, !items.contains(where: { $0.id == item.id }) else { continue }
       items.append(item)
     }
-    return items
+    guard items.count == favoriteCount, forgotten == nil else { return items }
+    let picks = Self.mostUsedApps(apps, limit: Self.recentLimit + items.count)
+      .filter { app in !items.contains { $0.id == app.id } }
+    suggestsApps = !picks.isEmpty
+    return items + picks.prefix(max(0, Self.recentLimit - items.count))
+  }
+
+  /// 系统记的最常用的几个 App（纯函数）：AppCatalog 扫的时候读的 systemUse 从大到小，没用过的（0）、本 App 自己不列；同分按标题
+  static func mostUsedApps(
+    _ apps: [LauncherItem], limit: Int, own: String = Bundle.main.bundlePath
+  ) -> [LauncherItem] {
+    let used = apps.filter { $0.kind == .app && $0.systemUse > 0 && $0.target != own }
+    return Array(
+      used.sorted {
+        $0.systemUse != $1.systemUse ? $0.systemUse > $1.systemUse : $0.title < $1.title
+      }
+      .prefix(limit))
   }
 
   /// 还原得出来的收藏。还原不出来的（App 没装 / 已卸载、文件已删）**只藏起来、不删**（全局同步：别的 Mac 收藏了这台没装的

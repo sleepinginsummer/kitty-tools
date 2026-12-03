@@ -1,7 +1,7 @@
 // 刘海岛（Whisker 招牌时刻 S2，mac-whisker §5）：全局轻提示从刘海里长出来；没有刘海的屏幕上是菜单栏下方的黑色胶囊。
 // 一个尺寸固定、平时不抢键盘的透明窗口（IslandPanel：只为「那一张」用快捷键叫出时能临时当 key，level 状态栏）放在鼠标所在屏顶部正中，
 // 只让 SwiftUI 里的岛形状变形，不动画窗口 frame。内容晚 60 ms 出场；原地更新（翻译中 → 已替换）只换宽度；
-// 错误时整座岛左右抖一下；消失时先退内容，再缩回刘海。停留：只有标题 1.4 s、带详情 2 s、错误 3 s、带按钮 6 s、进行中一直挂着。
+// 错误时整座岛左右抖一下；消失时先退内容，再缩回刘海。停留：只有标题 1.4 s、带详情 2 s、带说明的警告 4 s、错误 6 s、带按钮 6 s、进行中一直挂着（dwell）。
 // 能交互（2026-10-26 拍板，全部按推荐）：鼠标挪到岛上就停住计时、往下长成卡片（完整详情、全部按钮、×），离开 1.5 s 后收；
 // 点岛本身执行「打开」类的按钮；双指往上滑收起；鼠标在岛上时来的新提示先排着。窗口平时不接鼠标，只在指针落在
 // 画出来的形状上时才接（全局 + 本 App 的鼠标移动监听按位置开关），透明处和阴影那一圈照旧点穿。
@@ -151,7 +151,7 @@ import SwiftUI
   @ObservationIgnored var hoverExpands = false
   /// 停在刘海上多久自动展开（设置 › 刘海岛，2026-11-17 照 Alcove 能调；默认 hoverExpandDelay）
   @ObservationIgnored var hoverDelay = Island.hoverExpandDelay
-  /// 提示停多久的倍数（设置 › 刘海岛「提示停多久」，DwellLength；进行中的不算）
+  /// 提示停多久的倍数（设置 › 通用「提示」里的「提示停多久」，DwellLength；进行中的不算）
   @ObservationIgnored var dwellScale = 1.0
 
   /// 提示停多久（设置里三档）
@@ -246,6 +246,12 @@ import SwiftUI
   /// 这会儿不响应刘海（AppDelegate 给：截图 / 录屏框选中、启动台开着、状态屏里）：点它、停在它上面都不算
   @ObservationIgnored var isSuppressed: () -> Bool = { false }
   @ObservationIgnored var screenObserver: Any?
+  /// 换了桌面：查一下窗口还在不在当前桌面上（verifyOnScreen，issue #55）
+  @ObservationIgnored var spaceObserver: Any?
+  /// 正在查窗口在不在当前桌面上（verifyOnScreen）
+  @ObservationIgnored var spaceCheck: Task<Void, Never>?
+  /// 上一次因为掉出了所有桌面换窗口的时刻（rebuildWindow：隔一会儿才换第二次）
+  @ObservationIgnored var rebuiltAt: ContinuousClock.Instant?
   @ObservationIgnored var geometry = Geometry.capsule(menuBar: 24)
   @ObservationIgnored var window: IslandPanel?
   @ObservationIgnored var host: IslandHost?
@@ -259,37 +265,56 @@ import SwiftUI
   @ObservationIgnored var turnedAt: ContinuousClock.Instant?
   /// 鼠标在岛上时来的新提示：移开再换上，只留最新一条（拍板 B5）
   @ObservationIgnored var pending: (content: Content, actions: [Action])?
-  /// 挂着直到处理的那一条（提醒，PLAN §10「提醒」C2；pin）：不到点收起，别的提示来了先显示那条、收起后换回它
+  /// 挂着直到处理的那一条（提醒，PLAN §10「提醒」C2；pin）：不到点收起，别的提示来了先显示那条、收起后换回它。
+  /// 挂着时全屏也不藏（hides）
   @ObservationIgnored private var pinned:
     (content: Content, actions: [Action], onClose: () -> Void)?
+  {
+    didSet { syncFullScreenAlpha() }
+  }
   @ObservationIgnored var monitors: [Any] = []
   /// 悬停期间每 0.2 s 再核一次指针：从岛直接挪进本 App 不收鼠标移动的窗口时没有移动事件，靠它发现离开
   @ObservationIgnored var hoverCheck: Task<Void, Never>?
   /// 形状在窗口里的位置（IslandView 量了报上来，左上角原点）：判断指针在不在岛上
   @ObservationIgnored var shapeFrame = CGRect.zero { didSet { syncBackdrop() } }
-  /// 展开成大面（卡片、那一张）时四周的渐进模糊（设置 › 刘海岛；IslandBackdrop.swift，私有接口，取不到就没有）
+  /// 展开成大面（卡片、那一张）时四周的渐进模糊（设置 › 刘海岛 › 高级；IslandBackdrop.swift，私有接口，取不到就没有）
   @ObservationIgnored var blurs = true { didSet { syncBackdrop() } }
-  /// 截图、录屏里不出现（设置 › 刘海岛，默认关；2026-11-17 照 Alcove）：窗口的 sharingType 设成 .none，同触发角的面板
+  /// 截图、录屏里不出现（设置 › 通用「提示」，默认关；2026-11-17 照 Alcove，2026-11-27 产品体检 D4 从刘海岛页挪过去、不随插件）：
+  /// 窗口的 sharingType 设成 .none，同触发角的面板
   @ObservationIgnored var hidesFromCapture = false {
     didSet { window?.sharingType = hidesFromCapture ? .none : .readOnly }
   }
-  /// 刘海那块屏上前台 App 全屏时藏起来（设置 › 刘海岛，默认关；2026-11-18 照 Alcove，IslandFullScreen）：岛在刘海屏上时
-  /// 窗口全透明、不接鼠标（AppDelegate 的 isSuppressed 也看它）；跟着指针摆到别的屏上的提示、快捷键叫出来的那一张、
+  /// 岛所在的那块屏上前台 App 全屏时藏起来（设置 › 通用「提示」，默认关；2026-11-18 照 Alcove，IslandFullScreen）：窗口全透明、
+  /// 不接鼠标（AppDelegate 的 isSuppressed 也看刘海屏上的）；跟着指针摆到没全屏的屏上的提示、快捷键叫出来的那一张、
   /// 音量 / 亮度的提示照常（评审：原来整扇窗口透明，那一张看不见却拿着键盘）。换桌面、换前台 App 时看一眼，全屏的动画要约
-  /// 0.7 秒，再看两次
+  /// 0.7 秒，再看两次。2026-11-27 产品体检 D4：挪到通用页、谁都看得到这一行，原来只认刘海屏，没刘海的 Mac 上开了等于没开——
+  /// 改成每块屏都认，看岛的窗口在哪块屏上
   @ObservationIgnored var hidesInFullScreen = false {
     didSet { if oldValue != hidesInFullScreen { watchFullScreen() } }
   }
-  @ObservationIgnored private(set) var hiddenForFullScreen = false {
-    didSet { if oldValue != hiddenForFullScreen { syncFullScreenAlpha() } }
+  /// 前台 App 正全屏的那几块屏（frame）
+  @ObservationIgnored private(set) var fullScreens: [CGRect] = [] {
+    didSet { if oldValue != fullScreens { syncFullScreenAlpha() } }
+  }
+  /// 刘海屏全屏、岛藏着：点刘海、停在刘海上都不算（AppDelegate 的 isSuppressed）
+  var hiddenForFullScreen: Bool {
+    Self.notchScreen.map { fullScreens.contains($0.frame) } ?? false
   }
 
-  /// 现在藏着（窗口在刘海屏上、全屏、不是那一张、不是音量 / 亮度提示）
+  /// 现在藏着（窗口所在的屏全屏、不是那一张、不是音量 / 亮度提示、没挂着提醒）
   var hidesNow: Bool {
-    guard hiddenForFullScreen, !isBoardOpen, level == nil, let window,
-      let notch = Self.notchScreen
-    else { return false }
-    return window.screen?.frame == notch.frame
+    Self.hides(
+      screen: window?.screen?.frame, fullScreens: fullScreens, board: isBoardOpen,
+      level: level != nil, pinned: pinned != nil)
+  }
+
+  /// 全屏时藏不藏（纯函数）：岛的窗口摆在前台正全屏的那块屏上才藏；那一张（快捷键叫出来的拿着键盘）、音量 / 亮度提示照常，
+  /// 挂着提醒时整座岛都不藏（issue #51：边框亮在每块屏上，能关掉它的只有岛上那张卡，藏起来就再也关不掉）
+  static func hides(
+    screen: CGRect?, fullScreens: [CGRect], board: Bool, level: Bool, pinned: Bool
+  ) -> Bool {
+    guard let screen, fullScreens.contains(screen) else { return false }
+    return !board && !level && !pinned
   }
 
   private func syncFullScreenAlpha() {
@@ -306,7 +331,7 @@ import SwiftUI
     fullScreenObservers = []
     fullScreenCheck?.cancel()
     guard hidesInFullScreen, !isStaged else {
-      hiddenForFullScreen = false
+      fullScreens = []
       return
     }
     for name in [
@@ -326,9 +351,9 @@ import SwiftUI
       for wait in [Duration.zero, .milliseconds(800), .milliseconds(1600)] {
         try? await Task.sleep(for: wait)
         guard !Task.isCancelled, let self else { return }
-        self.hiddenForFullScreen =
+        self.fullScreens =
           self.hidesInFullScreen
-          && Self.notchScreen.map { IslandFullScreen.isFullScreen(on: $0) } ?? false
+          ? NSScreen.screens.filter(IslandFullScreen.isFullScreen(on:)).map(\.frame) : []
       }
     }
   }
@@ -568,17 +593,25 @@ import SwiftUI
       dwell?.cancel()
       return
     }
-    // 带按钮的岛多留一会儿：1.4–2 秒来不及挪鼠标去点（G23）
-    let seconds: Double =
-      switch next.tone {
-      case .progress: 60
-      case .error: (actions.isEmpty ? 3 : 6) * dwellScale
-      default: (actions.isEmpty ? (next.detail == nil ? 1.4 : 2) : 6) * dwellScale
-      }
+    let base = Self.dwell(
+      tone: next.tone, hasDetail: next.detail != nil, hasActions: !actions.isEmpty)
+    let seconds = next.tone == .progress ? base : base * dwellScale
     if isHovered {
       remaining = .seconds(seconds)
     } else {
       arm(.seconds(seconds))
+    }
+  }
+
+  /// 一条提示停多久（秒，「提示停多久」的倍数之前；纯函数）：只有标题 1.4、带详情 2、带说明的警告 4、出错 6、带按钮 6
+  /// （1.4–2 秒来不及挪鼠标去点，G23）；进行中 60 兜底。产品体检 D4（2026-11-27）：出错原来 3、带说明的警告 2，一句话加一行
+  /// 原因读不完
+  static func dwell(tone: Tone, hasDetail: Bool, hasActions: Bool) -> Double {
+    switch tone {
+    case .progress: 60
+    case .error: 6
+    case .warning where hasDetail && !hasActions: 4
+    default: hasActions ? 6 : hasDetail ? 2 : 1.4
     }
   }
 
@@ -884,6 +917,19 @@ import SwiftUI
     Self.post([content.title, content.detail].compactMap { $0 }.joined(separator: Self.comma))
   }
 
+  /// 挂着的那条跟着指针换屏（issue #51）：它只摆在到点那一刻指针所在的屏上，边框却亮在每块屏上——人在另一块屏上、
+  /// 那块屏被拔掉了，就找不到能关边框的那张卡。指针换了屏（track）、屏幕变了（updateNotches）时，正显示着它、指针不在岛上、
+  /// 键盘不在它的按钮上，就挪到指针那块屏上重新摆（同一块屏上不动）。别的提示、那一张在上面时不挪（它们收起时换回它）
+  func followPointer() {
+    guard isShowingPinned, !isStaged, !isHovered, !holdsKeyboard, let window,
+      let target = NSScreen.underMouse, window.screen?.frame != target.frame
+    else { return }
+    // 直接挪过去，不排下去再排上来：进出全屏空间、屏幕变化的那一刻排下去，窗口会掉出所有桌面（issue #55；
+    // 这里正是屏幕变化时 updateNotches 调的）。展开着的 showWindow 不重摆，自己摆
+    place(window, on: target)
+    showWindow(on: target)
+  }
+
   /// 不再挂着（调用方那边处理完了、功能关了）：正显示着就收
   func unpin() {
     guard pinned != nil else { return }
@@ -1143,7 +1189,7 @@ import SwiftUI
       // 有活动：缩回耳朵、窗口留着；提示是在别的屏（外接屏的胶囊）上弹的，就挪回刘海屏
       if self.isShowingWings {
         if case .notch = self.geometry { return }
-        self.window?.orderOut(nil)
+        // 收着的 showWindow 自己重摆；不排下去再排上来（同 followPointer，issue #55）
         self.showWindow(on: Self.notchScreen)
         return
       }
@@ -1254,9 +1300,12 @@ import SwiftUI
     syncFullScreenAlpha()
     window.orderFrontRegardless()
     watchMouse()
+    // 排上去了不等于看得见：窗口可能掉出了所有桌面、只在别的桌面上（issue #55）
+    verifyOnScreen()
   }
 
-  /// 放到鼠标所在屏（耳朵给的是刘海屏）顶部正中（刘海屏贴着顶边，其它屏在菜单栏下方）。只在窗口不在屏上时调
+  /// 放到鼠标所在屏（耳朵给的是刘海屏）顶部正中（刘海屏贴着顶边，其它屏在菜单栏下方）。只在窗口不在屏上、或者要换一块屏时调
+  /// （换屏：followPointer；窗口尺寸一次定死，同一块屏上挪会跳一下）
   func place(_ window: IslandPanel, on target: NSScreen? = nil) {
     guard let screen = target ?? NSScreen.underMouse else { return }
     geometry = Self.geometry(of: screen)
@@ -1405,6 +1454,14 @@ extension Island.Action {
   /// 打开系统设置里那一项授权（点岛本身也是它）
   static func settings(for kind: Permissions.Kind) -> Self {
     Self("打开系统设置", opens: true) { kind.openSettings() }
+  }
+
+  /// 重新打开本 App（产品体检 D5：屏幕录制授权后系统让重开，点了「稍后」的从这里重开）。不算打开类：点岛本身不会退出本 App
+  static var relaunch: Self {
+    Self("重新打开本 App") {
+      // 起不了「等退出后重新打开」的那个 sh 就不退（同 设置 › 通用 换语言后的「现在重新打开」）
+      if (try? Updater.relaunch(Bundle.main.bundleURL)) != nil { NSApp.terminate(nil) }
+    }
   }
 
   /// 在访达里选中这个文件 / 文件夹（点岛本身也是它）

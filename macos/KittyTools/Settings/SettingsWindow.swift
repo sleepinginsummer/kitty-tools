@@ -21,7 +21,7 @@ enum SettingsPage: String, CaseIterable, Identifiable {
   // 2026-11-17 插件页改版（A1）：插件组第一行固定是「全部插件」（plugins，不是哪个功能的页）
   case general, clipboard, launcher, translate, screenshot, record, plugins, notes, reminders,
     statusScreen, launchpad, dockPreview, finderMenu, keepAwake, bluetoothSnooze, smoothScroll,
-    appShortcuts, keyRemapping,
+    appShortcuts, keyRemapping, trackpadGestures,
     island,
     hotkeys, about
 
@@ -132,6 +132,10 @@ enum SettingsPage: String, CaseIterable, Identifiable {
     case .smoothScroll: "平滑滚动"
     case .appShortcuts: "App 快捷键"
     case .keyRemapping: "键位映射"
+    // 启动台页「触控板手势」那一行是 Trackpad gesture（捏合）：插件名显式 key 分开
+    case .trackpadGestures:
+      LocalizedStringResource(
+        "trackpadGestures.title", defaultValue: "触控板手势", comment: "插件名：三到五指轻点、双击、长按")
     case .translate: "翻译"
     case .hotkeys: "快捷键"
     case .about: "关于"
@@ -159,6 +163,7 @@ enum SettingsPage: String, CaseIterable, Identifiable {
     case .smoothScroll: "kitty.smooth.scroll"
     case .appShortcuts: "kitty.app.shortcuts"
     case .keyRemapping: "keyboard"
+    case .trackpadGestures: "hand.tap.fill"
     case .translate: "kitty.translate"
     case .hotkeys: "kitty.hotkeys"
     case .about: "kitty.about"  // 品牌页：猫头
@@ -182,7 +187,8 @@ enum SettingsPage: String, CaseIterable, Identifiable {
     case .finderMenu: Style.Family.finderMenu
     case .keepAwake: Style.Family.keepAwake
     case .bluetoothSnooze: Style.Family.bluetoothSnooze
-    case .smoothScroll: Style.Family.smoothScroll
+    // 触控板手势和平滑滚动同是指点设备
+    case .smoothScroll, .trackpadGestures: Style.Family.smoothScroll
     case .appShortcuts, .keyRemapping: Style.Family.keyboard
     case .translate: Style.Family.translate
     case .hotkeys: Style.Family.keyboard
@@ -190,30 +196,16 @@ enum SettingsPage: String, CaseIterable, Identifiable {
     }
   }
 
-  /// 页头下面的一句说明
-  var summary: LocalizedStringResource {
+  /// 页头下面的一句说明：只给光看名字猜不出是什么的那几页（2026-11-27 产品体检 L2），别的页只有标题。
+  /// 写 return：可选类型的 switch 表达式里的字面量抽不进目录（PLAN §10「设置改版」抽字的坑）
+  var summary: LocalizedStringResource? {
     switch self {
-    case .general: "这台 Mac 上 Kitty Tools 的样子、启动和授权"
-    case .plugins: "用得上的再添加；移除了，设置和数据也留着"
-    case .island: "点刘海叫出什么，刘海两边挂什么"
-    case .clipboard: "剪贴板历史留多久、怎么粘贴、哪些不记"
-    case .launcher: "一个搜索框打开 App、文件、网页和命令"
-    case .launchpad: "全屏的图标网格怎么排、怎么打开"
-    case .screenshot: "截完的图放哪、怎么拷、留不留历史"
-    case .record: "录屏的画质和声音，录音录什么"
-    case .notes: "便签长什么样、放在屏幕哪里"
-    case .statusScreen: "拦住键盘鼠标的全屏告示"
-    case .reminders: "到点提醒你，时间和方式你来定"
-    case .dockPreview: "停在程序坞图标上时弹出窗口缩略图"
-    case .finderMenu: "在访达里右键多出来的几项"
-    case .keepAwake: "不让电脑睡、不让屏幕熄"
-    case .bluetoothSnooze: "电脑睡下去时关蓝牙，醒来再打开"
-    case .smoothScroll: "让鼠标滚轮滑着滚"
-    case .appShortcuts: "按住一个键，看当前 App 的全部快捷键"
-    case .keyRemapping: "在选定键盘上把一个键改成另一个键"
-    case .translate: "翻成什么语言、用哪些服务、怎么弹出来"
-    case .hotkeys: "所有全局快捷键"
-    case .about: "版本与更新内容"
+    case .island: return "点刘海叫出什么，刘海两边挂什么"
+    case .statusScreen: return "拦住键盘鼠标的全屏告示"
+    case .dockPreview: return "停在程序坞图标上时弹出窗口缩略图"
+    case .appShortcuts: return "按住一个键，看当前 App 的全部快捷键"
+    case .keyRemapping: return "在选定键盘上把一个键改成另一个键"
+    default: return nil
     }
   }
 
@@ -259,6 +251,8 @@ enum SettingsPage: String, CaseIterable, Identifiable {
       "按住,长按,⌘,Command,菜单,菜单栏,快捷键列表,快捷键提示,当前 App,多久,辅助功能"
     case .keyRemapping:
       "键位映射,改键,键盘,源键,目标键,Globe,Fn,F24"
+    case .trackpadGestures:
+      "触控板,手势,多指,三指,四指,五指,轻点,双击,长按,查询,三指拖移,妙控板,角落,左下角,右下角,左上角,右上角,边缘,边缘滑动,滑动,亮度,音量,触感"
     case .translate:
       "语言,第一语言,第二语言,字号,换行,自动复制,复制即译,历史,导出,CSV,Anki,位置,浮窗位置,鼠标,清空,服务,密钥,查词,词典,单词,音标,例句,生词本,收藏,智谱,OpenAI,Anthropic,DeepL,Google,百度,有道,网页版,微软,火山,腾讯,AI,模型"
     case .hotkeys:
@@ -366,6 +360,9 @@ enum SettingsPage: String, CaseIterable, Identifiable {
   /// 当前页推进的详情页（翻译服务 / 网页搜索 / 状态屏的状态的 id；TranslateTab、LauncherTab、StatusScreenTab 的
   /// NavigationStack 用它），换页时清空
   var path: [String] = []
+  /// 推进到提醒详情页的、还没存的那一条（「+」›「新提醒」、启动器一句话认出的重复提醒，产品体检 C4）：第一次改动或点「添加」
+  /// 才加进列表
+  var freshReminder: Reminder?
   var showsOnboarding = false {
     didSet { if oldValue, !showsOnboarding { onboardingClosed() } }
   }
@@ -375,6 +372,8 @@ enum SettingsPage: String, CaseIterable, Identifiable {
   var focusedCommand: String?
   /// 侧栏搜索搜到的没添加的插件、刚移除的插件：「全部插件」滚到它那一行、描一圈强调色，过一会儿清掉
   var focusedPlugin: Feature?
+  /// 功能页第一组「快捷键 ›」点过来的那一族（产品体检 B5）：快捷键页滚到它那一节、节标题描一圈强调色，过一会儿清掉
+  var focusedHotKeys: Feature?
   /// 开着「高级…」表单的那一页（设置改版 S1；每页自己挂 sheet，AdvancedSheet.swift）
   var advanced: SettingsPage?
   /// 快捷键速查表（启动器里的「快捷键速查表」打开设置窗时盖上；页面里的「查看全部快捷键…」按钮自己管）
@@ -936,8 +935,9 @@ struct NativeHighlightOff: NSViewRepresentable {
     override func hitTest(_ point: NSPoint) -> NSView? { nil }
 
     func apply() {
-      let table = sequence(first: self as NSView, next: \.superview).lazy
-        .compactMap { $0 as? NSTableView }.first
+      let table = sequence(first: self as NSView, next: \.superview).firstNonNil {
+        $0 as? NSTableView
+      }
       table?.selectionHighlightStyle = .none
     }
   }
@@ -960,16 +960,20 @@ struct SettingsBackButton: ToolbarContent {
   }
 }
 
-/// 页头：40 pt 家族色块 + 标题（title2）+ 一句说明（callout）
+/// 页头：40 pt 家族色块 + 标题（title2）+ 一句说明（callout，只有几页有；没有时标题和色块竖向居中）
 struct PageHeader: View {
   let page: SettingsPage
+  /// 换掉页头那一句（没有刘海屏时的刘海岛页，产品体检 A4）；nil = page.summary
+  var summary: LocalizedStringResource? = nil
 
   var body: some View {
     HStack(spacing: 12) {
       KindTile(symbol: page.symbol, color: page.color, size: 40)
       VStack(alignment: .leading, spacing: 2) {
         Text(page.title).font(.title2.weight(.semibold))
-        Text(plain: page.summary).font(.callout).foregroundStyle(.secondary)
+        if let summary = summary ?? page.summary {
+          Text(plain: summary).font(.callout).foregroundStyle(.secondary)
+        }
       }
       Spacer(minLength: 0)
     }

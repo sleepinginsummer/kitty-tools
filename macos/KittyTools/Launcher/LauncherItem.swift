@@ -106,6 +106,8 @@ struct LauncherItem: Identifiable, Hashable, Sendable {
     var awake = false
     var statusPresets: [StatusPreset] = []
     var statusEntersFirst = false
+    /// 不遮屏、鼠标没拦着时正在的那个状态（菜单栏最上面「退出「X」」，issue #60 B6）；别的时候 nil
+    var statusExitTitle: String?
     var features = Set(Feature.allCases.filter(\.isAvailable))
 
     /// 这一项正在进行（标题换成「停止…」）：录屏 / 录音在录、保持唤醒手动开着；暂停 / 继续录制是「暂停着」（叫「继续录制」）
@@ -226,6 +228,8 @@ struct LauncherItem: Identifiable, Hashable, Sendable {
     // 「便签」：标题是「快速记一条」，不放进来搜「便签」找不到它（另两项标题里就有）
     .noteCapture: "Quick Note Capture 便签", .noteNew: "New Note", .noteAll: "All Notes",
     .noteDeck: "Notes on Screen Edge 便签 侧边",
+    // 产品体检 C7：搜「便签」「划词」「选中」都找得到
+    .noteFromSelection: "Note Selected Text Selection 便签 划词 选中 记成便签",
     // 第八族：搜「启动台」「launchpad」「应用」都找得到它（和现有的「启动器」是两个东西，名字分开）
     .launchpad: "Launchpad 启动台 应用",
     // 主界面（2026-10-29）：搜「全部功能」「功能」也找得到

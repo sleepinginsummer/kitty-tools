@@ -58,6 +58,8 @@ import SwiftUI
   }
   /// 正在问「删掉这几条？」
   var deleting: [UUID] = []
+  /// 正在问「清空截图历史？」（网格底下那一行，issue #62）
+  var confirmsClear = false
   /// 缩略图重做好了要重画（改完标注那一下）：视图读它来建立依赖
   private(set) var redraws = 0
 
@@ -194,6 +196,8 @@ import SwiftUI
   func reveal(_ item: ShotHistory.Item) { ShotHistory.reveal(item, notice: actions.notice) }
 
   func open(_ item: ShotHistory.Item) { ShotHistory.open(item, notice: actions.notice) }
+
+  func trim(_ item: ShotHistory.Item) { ShotHistory.trim(item, notice: actions.notice) }
 
   /// 拖到别的 App 里去（同晾衣绳，见 ShotHistory.dragFile：截图拖现合成的成品、录制的拖一份克隆）。右边的大预览用它
   func dragProvider(for item: ShotHistory.Item) -> NSItemProvider {
@@ -378,6 +382,13 @@ import SwiftUI
     picked.subtract(ids)
     if let anchor, ids.contains(anchor) { self.anchor = picked.first }
     history.remove(ids)
+  }
+
+  /// 清空整个历史（不看搜索和筛选；同 设置 › 截图 › 截图历史「现在清空…」）
+  func clear() {
+    picked = []
+    anchor = nil
+    history.clear()
   }
 }
 

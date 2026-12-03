@@ -23,6 +23,14 @@
 //   一个注定失败的「更新」。
 // - 装失败按原因分（failureKind）：网络（下载断了、服务器不是 200、校验值对不上）才给「重试」；磁盘满单独说、不给重试
 //   （腾出空间再点「更新」）；签名没过、解不开、包不对这类重试也不会好的给「打开发布页」。关于页把原因写全（多行）。
+// GitCode 国内分发（2026-11-25，PLAN §10）：国内打不开 GitHub，macos/publish-gitcode.sh 把每个 release 原样搬到 GitCode 的镜像
+// （附件名一样，地址只差 Site.base）。清单两个站一起问，先回来、认得出的那份为准（firstManifest）：海外 GitHub 一般先回，国内
+// 不用等 GitHub 超时；更新包先从那个站下，网络原因没成换另一个站（sources / download(_:progress:) 的数组版），下到一半取消了
+// 下次先试另一个。清单里的地址只认那个站上本仓库的 release（Site.owns），所以另一个站最多报一个装不上的假版本、或压着不报新版，
+// 装进来的仍只能是本团队签名、版本号对得上的包。记下先回的那个站（Site.preferred）：「打开发布页」、动画表情包先找它。
+// 抢先体验（2026-11-27 产品体检 P1，设置 › 关于，默认关）：开着时也认 GitHub 上的预发布（prerelease: true）。清单只挂在 latest
+// （正式版）上，预发布只在 API 的 release 列表里，所以开着时清单之外总再问一次 API，两边取版本号大的；API 没问成照旧用清单那份
+// （latest(earlyAccess:)）。关着时一个字都不变。验签、版本号核对照旧；关掉后已经装上的预发布不降级（isNewer 不认更旧的）。
 // 只有正式版（bundle id com.yy.kitty-tools.native）更新：Debug 版的 bundle id 不同，装过去会把 Dev 换成正式版。
 
 import AppKit
@@ -38,6 +46,57 @@ import Synchronization
     let page: URL
     /// 更新包的 SHA-256（小写十六进制）：清单里有，下完先核一遍；API 那条路没有
     var sha256: String? = nil
+    /// 从哪个站的清单查到的（API 那条路是 GitHub）
+    var site: Site = .github
+    /// GitHub 上标着预发布（抢先体验，P1；API 那条路才有，清单那份都是正式版）：抢先体验关着时当没有（counts）
+    var prerelease = false
+  }
+
+  /// 发布在哪个站（GitCode 国内分发，见文件头）：publish-gitcode.sh 把 GitHub 上的 release 原样搬到 GitCode，附件名一样，
+  /// 本仓库 release 里的地址两边只差 base
+  nonisolated enum Site: String, CaseIterable, Sendable {
+    case github, gitcode
+
+    var base: String {
+      switch self {
+      case .github: "https://github.com/YyAdnBug/kitty-tools/"
+      case .gitcode: "https://gitcode.com/yyandbug/kitty-tools/"
+      }
+    }
+
+    var other: Site { self == .github ? .gitcode : .github }
+
+    /// 清单：GitHub 上是 latest 那个 release 的附件（302 到附件，不算 API 的次数）；GitCode 没有 releases/latest/download
+    /// （那个地址回的是网页），清单挂在固定标签 macos-update 的 release 上
+    var manifest: URL {
+      switch self {
+      case .github: URL(string: base + "releases/latest/download/\(Updater.manifestName)")!
+      case .gitcode: URL(string: base + "releases/download/macos-update/\(Updater.manifestName)")!
+      }
+    }
+
+    var releasesPage: URL { URL(string: base + "releases")! }
+
+    /// 是不是这个站上本仓库 release 里的地址（清单里的 url、page 只认这些：清单来自网上，别让它把「打开发布页」指到别处）
+    func owns(_ url: URL) -> Bool {
+      url.scheme == "https"
+        && url.standardized.absoluteString.lowercased().hasPrefix((base + "releases/").lowercased())
+    }
+
+    /// 同一个文件在另一个站上的地址；不是哪个站上本仓库 release 里的地址就 nil
+    static func mirror(of url: URL) -> URL? {
+      guard let site = allCases.first(where: { $0.owns(url) }) else { return nil }
+      return URL(string: site.other.base + url.absoluteString.dropFirst(site.base.count))
+    }
+
+    /// 上一次清单先回来的站（没查过是 GitHub）：「打开发布页」、动画表情包先找它
+    static var preferred: Site {
+      Site(rawValue: UserDefaults.standard.string(forKey: Prefs.updateSite) ?? "") ?? .github
+    }
+
+    static func remember(_ site: Site) {
+      if site != preferred { UserDefaults.standard.set(site.rawValue, forKey: Prefs.updateSite) }
+    }
   }
 
   enum State: Equatable {
@@ -102,7 +161,9 @@ import Synchronization
     didSet { if skipped != oldValue { onAvailableChange(nudge) } }
   }
   /// 该提示的新版本：available 里去掉跳过的那个（菜单栏图标的角标、菜单顶上那一项、面板底栏的「更新到 x」）
-  var nudge: Release? { Self.nudge(available, skipped: skipped) }
+  var nudge: Release? {
+    Self.counts(Self.nudge(available, skipped: skipped), earlyAccess: Self.earlyAccess)
+  }
   /// nudge 可能变了（AppDelegate 接菜单栏图标的角标；面板底栏是 SwiftUI，自己跟着变）
   @ObservationIgnored var onAvailableChange: (Release?) -> Void = { _ in }
   /// 后台下好、等退出时装的那一版（X11；关于页写「已下载好」）和包
@@ -125,17 +186,22 @@ import Synchronization
   @ObservationIgnored var island: Island?
   /// 正在下载的那个任务（「取消」掐它，E23）
   @ObservationIgnored private var downloadTask: Task<(URL, URLResponse), Error>?
+  /// 上次下到一半取消了：这次先从另一个站下（sources）
+  @ObservationIgnored private var flipped = false
   @ObservationIgnored private var schedule: Task<Void, Never>?
   /// 检查进行中时菜单里又点了「检查更新…」：这次的结果也用刘海说
   @ObservationIgnored private var menuWaiting = false
+  /// 上次照着办的「抢先体验」（start 时记下；defaultsChanged 比它看拨没拨）
+  @ObservationIgnored private var appliedEarlyAccess: Bool?
+
+  /// 抢先体验此刻开没开（每次现读：设置页、同步、导入都可能改它）
+  static var earlyAccess: Bool { UserDefaults.standard.bool(forKey: Prefs.updateEarlyAccess) }
 
   static let bundleID = "com.yy.kitty-tools.native"
-  static let releasesPage = URL(string: "https://github.com/YyAdnBug/kitty-tools/releases")!
-  /// 更新清单的文件名（build-dmg.sh 写同一个名字，UpdaterTests 比对）
-  static let manifestName = "macos-update.json"
-  /// latest 那个 release 上的清单：github.com 的下载地址，302 到附件，不算 API 的次数
-  private static let manifest = URL(
-    string: "https://github.com/YyAdnBug/kitty-tools/releases/latest/download/\(manifestName)")!
+  /// 发布页：上一次清单先回来的那个站的（国内是 GitCode）
+  static var releasesPage: URL { Site.preferred.releasesPage }
+  /// 更新清单的文件名（build-dmg.sh、publish-gitcode.sh 写同一个名字，UpdaterTests 比对）
+  nonisolated static let manifestName = "macos-update.json"
   /// 最近 20 个 release（mac 和 Windows 混在一起，按发布时间倒序）：从里面挑 macos-v*
   private static let releases = URL(
     string: "https://api.github.com/repos/YyAdnBug/kitty-tools/releases?per_page=20")!
@@ -174,6 +240,7 @@ import Synchronization
   /// 启动后 10 s 查一次，之后每天一次；没查成（多半是刚开机网络还没好）半小时后再试。设置里关了就跳过
   func start() {
     guard isSupported else { return }
+    appliedEarlyAccess = Self.earlyAccess
     // 上次后台下好、没装上的包（退出时没装成、开关关了）：这次查到再下。换上之后还没核完就退出了（退出时最多等 30 秒）
     // 留下的那份旧 App 也删掉
     try? FileManager.default.removeItem(at: Self.preparedFolder)
@@ -213,7 +280,9 @@ import Synchronization
     let previous = state
     state = .checking
     do {
-      let latest = try await Self.latest()
+      let (latest, early) = try await Self.settledLatest()
+      // 抢先体验开着、列表里的那一版胜出时不记（P1 评审）：它总是 GitHub 的，国内记着的 GitCode 别被换掉；只有清单那份（带校验值）记
+      if let latest, !early || latest.sha256 != nil { Site.remember(latest.site) }
       let toMenu = trigger == .menu || menuWaiting
       menuWaiting = false
       // 检查还在路上时点了「更新到 x」（入口在复查期间留着）：已经在装了，这次的结果不要
@@ -254,6 +323,13 @@ import Synchronization
       menuWaiting = false
       guard case .checking = state else { return false }
       // 已经发现的新版本不因为这次没查成就丢掉；定时检查没查成不在关于页报错（用户没点过）
+      // 留着的那一版是预发布、这时抢先体验已经关了（P1 评审）：当没有（不留它、也不在关于页报错）
+      var previous = previous
+      if case .available(let known) = previous,
+        Self.counts(known, earlyAccess: Self.earlyAccess) == nil
+      {
+        previous = .idle
+      }
       if case .available = previous {
         state = previous
       } else if trigger == .schedule {
@@ -278,7 +354,10 @@ import Synchronization
   /// 下载、校验、换掉正在运行的 App，再重新打开。关于页点的：页上有转圈，不再弹岛（Whisker S2 分工）；
   /// 失败时回到「有新版本」，刘海岛说原因
   func install(_ trigger: Trigger = .menu) async {
-    guard let release = available, isSupported else { return }
+    // 抢先体验关着时预发布当没有（P1 评审：入口按 nudge 已经收了，这里再拦一道）
+    guard let release = Self.counts(available, earlyAccess: Self.earlyAccess), isSupported else {
+      return
+    }
     // 原地换不了（E10）：入口已经是「到发布页下载」，走到这里也只开发布页
     if obstacle != nil { return openPage(release) }
     if let blocker {
@@ -309,7 +388,8 @@ import Synchronization
         let report: @Sendable (Double) -> Void = { [weak self] fraction in
           Task { @MainActor in self?.downloaded(fraction, of: release) }
         }
-        let task = Task { try await Self.download(release.archive, progress: report) }
+        let sources = Self.sources(of: release, flipped: flipped)
+        let task = Task { try await Self.download(sources, progress: report) }
         downloadTask = task
         isDownloading = true
         if trigger != .page { showInstalling(release) }
@@ -368,6 +448,8 @@ import Synchronization
   }
 
   private func downloadCancelled(_ release: Release) {
+    // 多半是下得慢：下次先试另一个站
+    flipped.toggle()
     state = .available(release)
     progress = nil
     island?.dismiss(ifShowing: Self.installingTitle(release.version))
@@ -402,8 +484,35 @@ import Synchronization
 
   /// 退出时有没有下好的新版本要装（AppDelegate.applicationShouldTerminate）
   var hasPrepared: Bool {
-    guard let ready, readyZip != nil, isSupported, Self.same(available, ready) else { return false }
-    return UserDefaults.standard.bool(forKey: Prefs.updateInstallOnQuit) && ready.version != skipped
+    guard readyZip != nil, isSupported else { return false }
+    return Self.installsPrepared(
+      ready, available: available, skipped: skipped,
+      installOnQuit: UserDefaults.standard.bool(forKey: Prefs.updateInstallOnQuit),
+      earlyAccess: Self.earlyAccess)
+  }
+
+  /// 偏好变了（AppDelegate 的偏好变化通知：设置页、同步、导入改的都走这里，同功能开关）：抢先体验拨了就按新口径来（P1 评审）——
+  /// 关掉时手上的预发布当没有（dropPrereleases），再查一次；只在开着「自动检查更新」时查（没开的就等用户自己点「检查更新」）
+  func defaultsChanged() {
+    let now = Self.earlyAccess
+    guard let applied = appliedEarlyAccess, applied != now else { return }
+    appliedEarlyAccess = now
+    if !now { dropPrereleases() }
+    if UserDefaults.standard.bool(forKey: Prefs.updateAutoCheck) {
+      Task { await check(.schedule) }
+    }
+  }
+
+  /// 抢先体验关掉了：发现的、后台下好 / 正在下的预发布都不要了（角标、菜单、底栏、关于页跟着收起，退出时不装）。
+  /// 正在装的不管（用户自己点的）；正在查的那一次由 settledLatest 按新口径重查
+  func dropPrereleases() {
+    if ready?.prerelease == true || available?.prerelease == true {
+      stopPreparing()
+      discardReady()
+    }
+    guard available?.prerelease == true else { return }
+    if case .available = state { state = .idle }
+    available = nil
   }
 
   /// 退出时装上后台下好的新版本：校验和点「更新」走同一个 replace；装好不重新打开，装不成就算了（只记日志，照常退出）。
@@ -439,11 +548,13 @@ import Synchronization
   /// 没权限：下了也装不上）时不下；没下成就算了，下次检查再来
   private func prepare(_ release: Release) {
     guard isSupported, UserDefaults.standard.bool(forKey: Prefs.updateInstallOnQuit),
+      Self.counts(release, earlyAccess: Self.earlyAccess) != nil,
       release.version != skipped, !Self.same(ready, release), prepareTask == nil,
       (try? Self.checkReplaceable(Bundle.main.bundleURL)) != nil
     else { return }
     prepareTask = Task { [weak self] in
-      let result = try? await Self.download(release.archive, progress: { _ in })
+      let result = try? await Self.download(
+        Self.sources(of: release, flipped: false), progress: { _ in })
       // 掐掉了（stopPreparing 已经把 prepareTask 清了）、中途跳过了 / 关掉了 / 开始装了：下好的不要
       guard let self, !Task.isCancelled else {
         if let result { try? FileManager.default.removeItem(at: result.0) }
@@ -452,6 +563,7 @@ import Synchronization
       prepareTask = nil
       guard let (zip, response) = result else { return }
       guard (response as? HTTPURLResponse)?.statusCode == 200, Self.same(available, release),
+        Self.counts(release, earlyAccess: Self.earlyAccess) != nil,
         release.version != skipped, UserDefaults.standard.bool(forKey: Prefs.updateInstallOnQuit),
         let kept = try? Self.keep(zip)
       else {
@@ -622,21 +734,38 @@ import Synchronization
     return lhs.version == rhs.version && lhs.archive == rhs.archive
   }
 
+  /// 抢先体验关着时预发布当没有（P1 评审）：设置页、同步、导入随时会拨它，用到发现的那一版、后台下好的那一版的地方都按当下的
+  /// 开关过一遍（nudge、install、prepare、hasPrepared、check 没查成时留不留）
+  static func counts(_ release: Release?, earlyAccess: Bool) -> Release? {
+    guard let release, release.prerelease, !earlyAccess else { return release }
+    return nil
+  }
+
+  /// 退出时装不装后台下好的那一版：和眼下发现的是同一个包、开着「退出时安装」、没跳过，是预发布的话抢先体验还得开着
+  static func installsPrepared(
+    _ ready: Release?, available: Release?, skipped: String?, installOnQuit: Bool, earlyAccess: Bool
+  ) -> Bool {
+    guard let ready, same(available, ready), counts(ready, earlyAccess: earlyAccess) != nil else {
+      return false
+    }
+    return installOnQuit && ready.version != skipped
+  }
+
   /// 该不该提示这一版：跳过的那个版本不提（更新的版本出来照常提）
   static func nudge(_ available: Release?, skipped: String?) -> Release? {
     available?.version == skipped ? nil : available
   }
 
-  /// 最新的 mac 版（没有 = nil）：先读清单，没读到 200、解不出来就读 API 的 release 列表；API 不是 200 / 404 时抛出说给人听的原因。
+  /// 最新的 mac 版（没有 = nil）：先读两个站的清单（firstManifest），都没读到再读 GitHub API 的 release 列表；API 不是 200 / 404
+  /// 时抛出说给人听的原因。earlyAccess（抢先体验，P1）：清单之外总再读一次列表、连预发布一起挑，见 withPrereleases。
   /// fetch：取一个网址，给回正文和状态码（单测换成假的，不联网）
   static func latest(
-    fetch: (URL) async throws -> (data: Data, status: Int) = Updater.fetch
+    earlyAccess: Bool = false,
+    fetch: @escaping @MainActor (URL) async throws -> (data: Data, status: Int) = Updater.fetch
   ) async throws -> Release? {
-    if let reply = try? await fetch(manifest), reply.status == 200,
-      let release = Self.release(fromManifest: reply.data)
-    {
-      return release
-    }
+    let manifest = await firstManifest(fetch: fetch)
+    if earlyAccess { return try await withPrereleases(manifest, fetch: fetch) }
+    if let release = manifest { return release }
     let reply = try await fetch(releases)
     // 仓库还没有 release 时列表是空的（200）；404 当成没有
     guard reply.status == 200 || reply.status == 404 else {
@@ -645,9 +774,74 @@ import Synchronization
     return reply.status == 200 ? try release(from: reply.data) : nil
   }
 
-  /// 不读缓存（一天才查一次；清单在同一个网址上换内容）；API 要带它的 Accept
+  /// 按当下的抢先体验查（check 用）：查的这一阵开关拨了（设置页、同步、导入），这次的结果不算，按新口径再查，直到查前查后
+  /// 一样（P1 评审）；给回结果和查它时开没开。earlyAccess、fetch 单测换成假的
+  static func settledLatest(
+    earlyAccess: @MainActor () -> Bool = { Updater.earlyAccess },
+    fetch: @escaping @MainActor (URL) async throws -> (data: Data, status: Int) = Updater.fetch
+  ) async throws -> (Release?, Bool) {
+    var early = earlyAccess()
+    var found = try await latest(earlyAccess: early, fetch: fetch)
+    while earlyAccess() != early {
+      early = earlyAccess()
+      found = try await latest(earlyAccess: early, fetch: fetch)
+    }
+    return (found, early)
+  }
+
+  /// 抢先体验开着（P1）：清单只跟着 latest（正式版）走，预发布只在 API 的列表里——列表连预发布一起挑出版本号最大的，和清单那份
+  /// 比，取新的（一样新取清单那份：带校验值）。列表没读成（限流、连不上、解不出来）就用清单那份，清单也没有才照旧报错。
+  /// ponytail: GitCode 镜像上没有预发布（publish-gitcode.sh 只换正式版的清单），国内打不开 GitHub 的人开着也只收到正式版；
+  /// 要给他们就在 GitCode 另挂一份预发布的清单、这里一起问
+  private static func withPrereleases(
+    _ manifest: Release?,
+    fetch: @escaping @MainActor (URL) async throws -> (data: Data, status: Int)
+  ) async throws -> Release? {
+    let listed: Release?
+    do {
+      let reply = try await fetch(releases)
+      guard reply.status == 200 || reply.status == 404 else {
+        throw UpdateError("\(apiFailure(reply.status))")
+      }
+      listed = reply.status == 200 ? try release(from: reply.data, prereleases: true) : nil
+    } catch {
+      if let manifest { return manifest }
+      throw error
+    }
+    guard let listed, let manifest else { return listed ?? manifest }
+    return isNewer(listed.version, than: manifest.version) ? listed : manifest
+  }
+
+  /// 两个站的清单一起问，先回来、认得出的那份为准，另一个取消；先回来的认不出就等另一个，都不行是 nil。
+  /// ponytail: 先回的那个站要是还没传上最新一版（发版后、publish-gitcode.sh 跑完之前那几分钟），这次查到的是旧的，下次再查就对了；
+  /// 真碰上了再改成「先回的之后再等另一个一小会，取新的」
+  static func firstManifest(
+    fetch: @escaping @MainActor (URL) async throws -> (data: Data, status: Int)
+  ) async -> Release? {
+    // 不用任务组：Swift 6.2 的区域隔离检查器认不出任务组里调主线程闭包的写法（报「请提交 bug」）
+    let (answers, answer) = AsyncStream.makeStream(of: Release?.self)
+    let asking = Site.allCases.map { site in
+      Task { @MainActor in
+        let reply = try? await fetch(site.manifest)
+        answer.yield(
+          reply?.status == 200 ? reply.flatMap { release(fromManifest: $0.data, site: site) } : nil)
+      }
+    }
+    defer { for task in asking { task.cancel() } }
+    var answered = 0
+    for await release in answers {
+      if let release { return release }
+      answered += 1
+      if answered == asking.count { break }
+    }
+    return nil
+  }
+
+  /// 不读缓存（一天才查一次；清单在同一个网址上换内容）；API 要带它的 Accept。15 秒没回就算这个站不通（系统默认 60 秒：
+  /// 国内两个清单都问不到时，菜单里点「检查更新…」要等它）
   private static func fetch(_ url: URL) async throws -> (data: Data, status: Int) {
-    var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData)
+    var request = URLRequest(
+      url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 15)
     request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
     let (data, response) = try await URLSession.shared.data(for: request)
     return (data, (response as? HTTPURLResponse)?.statusCode ?? 0)
@@ -661,10 +855,12 @@ import Synchronization
       : String(localized: "GitHub 返回 \(status)")
   }
 
-  /// 更新清单（build-dmg.sh 生成）→ 那一版。认 version（只有数字和点）、url 和 page（https）、sha256（64 位十六进制），
-  /// 缺一样、不对就 nil（退回 API）；别的键不管（size 现在没用上）。**格式发布后别改**（已装的老版本会读 latest 上的它）：
-  /// 只加新键；要改已有键的意思就换一个文件名，旧名字的照发
-  static func release(fromManifest data: Data, suffix: String = archiveSuffix) -> Release? {
+  /// 更新清单（build-dmg.sh 生成，GitCode 那份由 publish-gitcode.sh 改写地址）→ 那一版。认 version（只有数字和点）、
+  /// url 和 page（site 这个站上本仓库 release 里的 https 地址）、sha256（64 位十六进制），缺一样、不对就 nil；别的键不管
+  /// （size 现在没用上）。**格式发布后别改**（已装的老版本会读 latest 上的它）：只加新键；要改已有键的意思就换一个文件名，旧名字的照发
+  static func release(
+    fromManifest data: Data, suffix: String = archiveSuffix, site: Site = .github
+  ) -> Release? {
     struct Manifest: Decodable {
       let version: String
       let url: URL
@@ -674,17 +870,21 @@ import Synchronization
     guard let manifest = try? JSONDecoder().decode(Manifest.self, from: data) else { return nil }
     let sha256 = manifest.sha256.lowercased()
     guard manifest.version.wholeMatch(of: /[0-9]+(\.[0-9]+)*/) != nil,
-      manifest.url.scheme == "https", manifest.page.scheme == "https",
+      site.owns(manifest.url), site.owns(manifest.page),
       manifest.url.lastPathComponent.hasSuffix(suffix),
       sha256.wholeMatch(of: /[0-9a-f]{64}/) != nil
     else { return nil }
     return Release(
-      version: manifest.version, archive: manifest.url, page: manifest.page, sha256: sha256)
+      version: manifest.version, archive: manifest.url, page: manifest.page, sha256: sha256,
+      site: site)
   }
 
   /// GitHub release 列表的 JSON → 版本号最大的那个 mac 版（版本、更新包、发布页）。只认 macos-v* 的 tag、带 https 的
-  /// 这台架构的更新包（suffix）的；草稿、预发布跳过（E13：windows-v* 可能是 latest、也可能排在最前）。一个都没有时 nil
-  static func release(from data: Data, suffix: String = archiveSuffix) throws -> Release? {
+  /// 这台架构的更新包（suffix）的；草稿跳过，预发布除非 prereleases（抢先体验，P1）也跳过（E13：windows-v* 可能是 latest、
+  /// 也可能排在最前）。一个都没有时 nil
+  static func release(
+    from data: Data, suffix: String = archiveSuffix, prereleases: Bool = false
+  ) throws -> Release? {
     struct Payload: Decodable {
       struct Asset: Decodable {
         let name: String
@@ -701,20 +901,39 @@ import Synchronization
     let prefix = "macos-v"
     let candidates = try decoder.decode([Payload].self, from: data).compactMap {
       payload -> Release? in
-      guard payload.draft != true, payload.prerelease != true, payload.tagName.hasPrefix(prefix),
+      guard payload.draft != true, prereleases || payload.prerelease != true,
+        payload.tagName.hasPrefix(prefix),
         let asset = payload.assets.first(where: { $0.name.hasSuffix(suffix) }),
         asset.browserDownloadUrl.scheme == "https"
       else { return nil }
       return Release(
         version: String(payload.tagName.dropFirst(prefix.count)),
-        archive: asset.browserDownloadUrl, page: payload.htmlUrl)
+        archive: asset.browserDownloadUrl, page: payload.htmlUrl,
+        prerelease: payload.prerelease == true)
     }
     return candidates.max { isNewer($1.version, than: $0.version) }
   }
 
-  /// 按数字逐段比（0.1.10 比 0.1.9 新）
+  /// 按数字逐段比（0.1.10 比 0.1.9 新）。「-」后面是预发布的后缀（P1：0.11.0-beta.1）：先比「-」前面的，一样时没后缀的
+  /// （正式版）新，都有后缀再按数字比后缀（beta.10 比 beta.9 新）。两边都不带后缀时和原来一样，整串按数字比
   static func isNewer(_ version: String, than current: String) -> Bool {
-    version.compare(current, options: .numeric) == .orderedDescending
+    func split(_ text: String) -> (core: String, suffix: String?) {
+      let parts = text.split(separator: "-", maxSplits: 1, omittingEmptySubsequences: false)
+      return (String(parts[0]), parts.count > 1 ? String(parts[1]) : nil)
+    }
+    let (core, suffix) = split(version)
+    let (currentCore, currentSuffix) = split(current)
+    if suffix == nil, currentSuffix == nil {
+      return version.compare(current, options: .numeric) == .orderedDescending
+    }
+    switch core.compare(currentCore, options: .numeric) {
+    case .orderedDescending: return true
+    case .orderedAscending: return false
+    case .orderedSame:
+      guard let suffix else { return true }
+      guard let currentSuffix else { return false }
+      return suffix.compare(currentSuffix, options: .numeric) == .orderedDescending
+    }
   }
 
   // MARK: 安装
@@ -817,6 +1036,29 @@ import Synchronization
     else { return false }
     return info["CFBundleIdentifier"] as? String == bundleID
       && info["CFBundleShortVersionString"] as? String == version
+  }
+
+  /// 这一版的更新包从哪几个地址下：清单先回来的那个站在前，另一个站上的同名文件在后（flipped：反过来）
+  static func sources(of release: Release, flipped: Bool) -> [URL] {
+    guard let mirror = Site.mirror(of: release.archive) else { return [release.archive] }
+    return flipped ? [mirror, release.archive] : [release.archive, mirror]
+  }
+
+  /// 依次从几个地址下：没下成（取消除外）、服务器回的不是 200 就换下一个；最后一个的结果原样交回（不是 200 由 replace 报）
+  static func download(_ urls: [URL], progress: @escaping @Sendable (Double) -> Void) async throws
+    -> (URL, URLResponse)
+  {
+    for url in urls.dropLast() {
+      do {
+        let result = try await download(url, progress: progress)
+        if (result.1 as? HTTPURLResponse)?.statusCode == 200 { return result }
+        try? FileManager.default.removeItem(at: result.0)
+      } catch {
+        if Task.isCancelled { throw error }
+      }
+      Log.storage.info("更新包没从这个站下成，换另一个站")
+    }
+    return try await download(urls[urls.count - 1], progress: progress)
   }
 
   /// 下载到临时文件（调用方删），一路报下了多少（0…1，见 DownloadWatcher）

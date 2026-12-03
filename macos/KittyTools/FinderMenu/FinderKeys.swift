@@ -116,6 +116,9 @@ import Synchronization
   /// 拦截建着没有
   var isRunning: Bool { thread.map { !$0.isFinished } ?? false }
 
+  /// 授权显示有、拦截却没建起来（或者自己失效了）：设置页照它说一句（同平滑滚动、片段展开；回到前台、醒来时再试）
+  var hasFailed: Bool { gaveUp || thread?.isFinished == true }
+
   /// 照偏好和授权起 / 停（启动时、偏好变了时 AppDelegate 调）：没变不动
   func apply() {
     if let thread, thread.isFinished {
@@ -282,9 +285,13 @@ import Synchronization
       AXUIElementCopyAttributeValue(app, kAXFocusedUIElementAttribute as CFString, &value)
         == .success, let value, CFGetTypeID(value) == AXUIElementGetTypeID()
     else { return true }
-    var role: CFTypeRef?
     // 上面认过类型
-    AXUIElementCopyAttributeValue(value as! AXUIElement, kAXRoleAttribute as CFString, &role)
+    let focused = value as! AXUIElement
+    // 超时是按对象设的（同 SnippetExpander.markedLength）：不设的话问焦点元素按系统默认等 6 秒，
+    // 这是在拦截的回调里同步问的，访达一卡全局键盘就跟着卡、拦截被系统停用
+    AXUIElementSetMessagingTimeout(focused, 0.1)
+    var role: CFTypeRef?
+    AXUIElementCopyAttributeValue(focused, kAXRoleAttribute as CFString, &role)
     return isTextRole(role as? String)
   }
 

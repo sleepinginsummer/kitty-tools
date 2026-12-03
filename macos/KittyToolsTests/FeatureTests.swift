@@ -31,8 +31,10 @@ struct FeatureTests {
     for feature in Feature.allCases {
       #expect(
         HotKeyAction.allCases.contains { $0.feature == feature }
-          == ![.dockPreview, .finderMenu, .bluetoothSnooze, .smoothScroll, .keyRemapping].contains(
-            feature))
+          == ![
+            .dockPreview, .finderMenu, .bluetoothSnooze, .smoothScroll, .keyRemapping,
+            .trackpadGestures,
+          ].contains(feature))
       #expect(feature.page.rawValue == feature.rawValue)
     }
     #expect(HotKeyAction.screenshotTranslate.feature == .translate)
@@ -75,6 +77,16 @@ struct FeatureTests {
     let noTranslate = HotKeyAction.visibleSections(enabled: all.subtracting([.translate]))
     #expect(!noTranslate.contains { $0.title == "翻译" })
     #expect(noTranslate.count == full.count - 1)
+  }
+
+  /// 产品体检 B5：功能页「快捷键 ›」那一行带的主快捷键是快捷键页里这一族排最前的那一项
+  @Test func primaryHotKeyOfFeature() {
+    #expect(HotKeyAction.primary(of: .clipboard) == .clipboard)
+    #expect(HotKeyAction.primary(of: .launcher) == .launcher)
+    #expect(HotKeyAction.primary(of: .translate) == .selectionTranslate)
+    #expect(HotKeyAction.primary(of: .screenshot) == .screenshot)
+    #expect(HotKeyAction.primary(of: .record) == .screenRecord)
+    #expect(HotKeyAction.primary(of: .finderMenu) == nil)
   }
 
   /// 启动器的内置动作（和菜单栏同一份）：关掉的功能的动作、它那一节的菜单栏项、状态屏的各个状态都不列；
@@ -155,7 +167,7 @@ struct FeatureTests {
     #expect(none[0].globals.isEmpty && none[0].entries.count == 1)
   }
 
-  /// 新装（没看过任何一版）第一次启动把开关明写进偏好：常用的四个开、别的关（功能管理拍板 M4 M5）；已经存过的不动
+  /// 新装（没看过任何一版）第一次启动把开关明写进偏好：五个功能开、插件关（功能管理拍板 M4 M5，产品体检 A5 并进录制）；已经存过的不动
   /// （引导里改过、中途退出再开）；升级上来的（看过某一版，或 0.7.1 开过引导）一个都不写，没动过的照旧按 defaultOn
   @Test func seedsNewInstallOnly() throws {
     let suite = "kitty-test-\(UUID().uuidString)"
@@ -166,7 +178,7 @@ struct FeatureTests {
     Feature.seedNewInstall(defaults, domainName: suite)
     #expect(
       Feature.allCases.filter { stored()[$0.prefsKey] as? Bool == true }
-        == [.clipboard, .launcher, .translate, .screenshot, .notes])
+        == [.clipboard, .launcher, .translate, .screenshot, .record, .notes])
     #expect(Feature.allCases.allSatisfy { stored()[$0.prefsKey] is Bool })
     // 再来一次不变
     defaults.set(false, forKey: Feature.clipboard.prefsKey)
@@ -215,7 +227,7 @@ struct FeatureTests {
     #expect(
       Feature.allCases.filter { !$0.defaultOn } == [
         .dockPreview, .finderMenu, .keepAwake, .bluetoothSnooze, .smoothScroll, .appShortcuts,
-        .keyRemapping,
+        .keyRemapping, .trackpadGestures,
       ])
     #expect(
       [Feature.notes, .reminders, .statusScreen, .launchpad, .island].allSatisfy {

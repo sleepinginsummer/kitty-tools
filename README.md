@@ -355,6 +355,7 @@ icons/                   # 两个版本共用的功能图标（SVG）和生成�
 ## 致谢
 
 - 便签的交互和数值参考了 [Noty](https://github.com/aimen08/noty)（MIT），代码全部自己重写
+- 触控板手势的识别改写自 [Trackpad Edges](https://github.com/Jiao77/trackpad-edges)（MIT），按本仓库的写法重写
 - 状态屏的动画表情来自 [Microsoft Fluent Emoji Animated](https://github.com/microsoft/fluentui-emoji-animated)（MIT）
 
 ## 友情链接

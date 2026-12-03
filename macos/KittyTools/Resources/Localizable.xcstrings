@@ -128,6 +128,16 @@
         }
       }
     },
+    "%@ · 原件移到了废纸篓" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · Originals moved to the Trash"
+          }
+        }
+      }
+    },
     "%@ · 已暂停" : {
       "localizations" : {
         "en" : {
@@ -557,12 +567,12 @@
         }
       }
     },
-    "%@要用，授权后可能要重新打开本 App" : {
+    "%@要用" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ needs it. You may need to reopen the app after allowing access."
+            "value" : "%@ needs it"
           }
         }
       }
@@ -754,6 +764,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ (disconnected)"
+          }
+        }
+      }
+    },
+    "%@（现在用不了）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (Unavailable)"
           }
         }
       }
@@ -1213,6 +1233,38 @@
         }
       }
     },
+    "%lld 个做好了（原件移到了废纸篓），%lld 个没成：%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld done (originals moved to the Trash), %lld failed: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld 个做好了（原件移到了废纸篓），%2$lld 个没成：%3$@"
+          }
+        }
+      }
+    },
+    "%lld 个做好了，%lld 个没成：%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld done, %lld failed: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld 个做好了，%2$lld 个没成：%3$@"
+          }
+        }
+      }
+    },
     "%lld 个关键词命令" : {
       "localizations" : {
         "en" : {
@@ -1285,6 +1337,42 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "%lld 个压缩包" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld archives"
+          }
+        }
+      }
+    },
+    "%lld 个压缩包 · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld archives · %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld 个压缩包 · %2$@"
+          }
+        }
+      }
+    },
+    "%lld 个压缩包 · 原件移到了废纸篓" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld archives · Originals moved to the Trash"
           }
         }
       }
@@ -1883,6 +1971,28 @@
         }
       }
     },
+    "%lld 条会删掉，收藏和片段保留；清空后不能撤销" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld item will be deleted; favorites and snippets are kept. This can’t be undone."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld items will be deleted; favorites and snippets are kept. This can’t be undone."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld 条便签的文字，原样写进文件（不加密）；图片和「最近删除」里的不带" : {
       "localizations" : {
         "en" : {
@@ -2147,6 +2257,16 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "%lld 样" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld items"
           }
         }
       }
@@ -2672,6 +2792,26 @@
         }
       }
     },
+    "AES-256 加密；在 Mac 上双击时问密码" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AES-256 encryption; asks for the password when double-clicked on a Mac"
+          }
+        }
+      }
+    },
+    "AES-256 加密；对方的电脑可能要另装解压软件才打得开，发给 Mac 用户用 DMG 更省事" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AES-256 encryption; the recipient may need to install an extraction app to open it. For Mac users, DMG is easier"
+          }
+        }
+      }
+    },
     "AI 服务" : {
       "localizations" : {
         "en" : {
@@ -2903,6 +3043,16 @@
         }
       }
     },
+    "JPG 文件" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "JPG File"
+          }
+        }
+      }
+    },
     "JSON" : {
       "shouldTranslate" : false
     },
@@ -2993,6 +3143,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kitty Tools Settings %@.json"
+          }
+        }
+      }
+    },
+    "Linux 和开发者常用" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Common on Linux and among developers"
           }
         }
       }
@@ -3093,6 +3253,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Virtual environment of a Python project"
+          }
+        }
+      }
+    },
+    "Retina 屏按 1 倍大小存" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save Retina screenshots at 1x"
           }
         }
       }
@@ -3645,6 +3815,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "语言"
+          }
+        }
+      }
+    },
+    "general.notices" : {
+      "comment" : "设置 › 通用 里一组的标题：屏幕顶上冒出来的那些提示",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notices"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "提示"
           }
         }
       }
@@ -4916,6 +5104,24 @@
         }
       }
     },
+    "plugin.hotKey" : {
+      "comment" : "插件设置页第一组那一行：打开这个插件的快捷键录制框",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keyboard shortcut"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "快捷键"
+          }
+        }
+      }
+    },
     "record.audioStarted" : {
       "comment" : "读屏播报：录音已经开始了",
       "extractionState" : "extracted_with_value",
@@ -5307,6 +5513,23 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "更新"
+          }
+        }
+      }
+    },
+    "search.about.earlyAccess" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Update,Pre-release,Beta,Early access"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "更新,预发布,测试版,beta"
           }
         }
       }
@@ -5991,6 +6214,91 @@
         }
       }
     },
+    "search.general.hidesFromCapture" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screenshots,Screen Recording,Notices,Notch"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "截图,录屏,提示,刘海岛"
+          }
+        }
+      }
+    },
+    "search.general.hidesInFullScreen" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Full Screen,Notices,Notch"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "全屏,提示,刘海岛"
+          }
+        }
+      }
+    },
+    "search.general.homeGrouped" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Home,Group,Sections"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "主界面,分组,分节"
+          }
+        }
+      }
+    },
+    "search.general.homeIcons" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Home,Color,Monochrome,Icons"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "主界面,彩色,单色,颜色"
+          }
+        }
+      }
+    },
+    "search.general.homeTiles" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Home,Hide,Reorder,Order,Left Click"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "主界面,隐藏,排序,顺序,左键"
+          }
+        }
+      }
+    },
     "search.general.iconStyle" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
@@ -6089,6 +6397,23 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "备份,文件夹,云盘"
+          }
+        }
+      }
+    },
+    "search.general.noticeLength" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notices,Notch,Duration"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "提示,刘海岛,停留"
           }
         }
       }
@@ -6484,40 +6809,6 @@
         }
       }
     },
-    "search.island.hidesFromCapture" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Screenshots,Screen Recording"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "截图,录屏"
-          }
-        }
-      }
-    },
-    "search.island.hidesInFullScreen" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Full Screen"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "全屏"
-          }
-        }
-      }
-    },
     "search.island.hourlyChime" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
@@ -6718,23 +7009,6 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "耳机,AirPods"
-          }
-        }
-      }
-    },
-    "search.island.noticeLength" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Notices,Hint"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "提示"
           }
         }
       }
@@ -8151,6 +8425,23 @@
         }
       }
     },
+    "search.screenshot.jpeg" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "JPG,JPEG,Format,File Size,Compress"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "JPG,JPEG,格式,文件大小,压缩"
+          }
+        }
+      }
+    },
     "search.screenshot.keepsColors" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
@@ -8198,6 +8489,23 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "放大镜,取色,色值"
+          }
+        }
+      }
+    },
+    "search.screenshot.oneX" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1x,Scale,Shrink,Size,Resolution,File Size"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "1 倍,一倍,缩小,尺寸,分辨率,文件大小"
           }
         }
       }
@@ -8491,6 +8799,125 @@
         }
       }
     },
+    "search.trackpadGestures.corners" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Top-left,Top-right,Bottom-left,Bottom-right,Corner,One finger,Tap,Double-tap,Gesture,Send shortcut,Mute,Only in app"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "左上角,右上角,左下角,右下角,单指,轻点,双击,手势,发送快捷键,静音,只在App里"
+          }
+        }
+      }
+    },
+    "search.trackpadGestures.edgeFine" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edge swipes,Brightness,Volume,Quarter step,Fine"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "边缘滑动,亮度,音量,四分之一"
+          }
+        }
+      }
+    },
+    "search.trackpadGestures.edgeHaptics" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edge swipes,Vibration,Feedback,Strong,Haptic"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "边缘滑动,震动,反馈,强劲"
+          }
+        }
+      }
+    },
+    "search.trackpadGestures.edgeSlots" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edge swipe,Switch Apps,App switcher,Icons,Width,Count"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "边缘滑动,切换App,图标,宽度,个数"
+          }
+        }
+      }
+    },
+    "search.trackpadGestures.edgeStep" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edge swipes,Sensitivity,Step"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "边缘滑动,灵敏度,步长"
+          }
+        }
+      }
+    },
+    "search.trackpadGestures.edges" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Left,Right,Top,Bottom,Brightness,Volume,Switch Apps,App switcher,Seek,Fast-forward,Rewind,Arrow keys,Video,Swipe,Slide,Edge,One finger"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "左边,右边,上边,下边,亮度,音量,切换App,快进,快退,方向键,视频,滑动,边缘,单指"
+          }
+        }
+      }
+    },
+    "search.trackpadGestures.fingers" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap,Double-tap,Hold,Gesture,Press,Send shortcut,Mute,System screenshot,Full screen,Mission Control,Only in app"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "轻点,双击,长按,手势,按下,发送快捷键,静音,系统截图,全屏,调度中心,只在App里"
+          }
+        }
+      }
+    },
     "search.translate.copyRecognized" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
@@ -8504,6 +8931,23 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "截图翻译,原文"
+          }
+        }
+      }
+    },
+    "search.translate.copyTwice" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Press Twice,⌘C,Copy Twice,Double Copy"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "连按两下,⌘C,两次复制"
           }
         }
       }
@@ -8701,13 +9145,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Services,API Key,Zhipu,OpenAI,Anthropic,DeepL,Google,Baidu,Youdao,Microsoft,AI,Model"
+            "value" : "Services,API Key,Zhipu,OpenAI,Anthropic,DeepL,Google,Baidu,Youdao,Microsoft,Bilibili,Index,AI,Model"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "服务,密钥,智谱,OpenAI,Anthropic,DeepL,Google,百度,有道,微软,AI,模型"
+            "value" : "服务,密钥,智谱,OpenAI,Anthropic,DeepL,Google,百度,有道,微软,哔哩哔哩,Index,AI,模型"
           }
         }
       }
@@ -9319,6 +9763,42 @@
         }
       }
     },
+    "trackpadGestures.doubleTap" : {
+      "comment" : "触控板手势：手指连着轻点两下",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Double-Tap"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "双击"
+          }
+        }
+      }
+    },
+    "trackpadGestures.title" : {
+      "comment" : "插件名：三到五指轻点、双击、长按",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trackpad Gestures"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "触控板手势"
+          }
+        }
+      }
+    },
     "transfer.headline" : {
       "comment" : "导入表单页头：文件是哪来的 + 不能撤销（两句话；英文中间要空格）",
       "extractionState" : "extracted_with_value",
@@ -9651,12 +10131,22 @@
         }
       }
     },
+    "↩ 打开系统设置 › %@ › 完全磁盘访问权限" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "↩ opens %@ › Full Disk Access"
+          }
+        }
+      }
+    },
     "↩ 打开系统设置 › %@ › 文件和文件夹" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "↩ opens System Settings › %@ › Files & Folders"
+            "value" : "↩ opens %@ › Files & Folders"
           }
         }
       }
@@ -9925,6 +10415,16 @@
         }
       }
     },
+    "「%@」功能关着" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is off"
+          }
+        }
+      }
+    },
     "「%@」功能关着，这一排上不出现" : {
       "localizations" : {
         "en" : {
@@ -10003,6 +10503,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "“%@” shortcut not registered"
+          }
+        }
+      }
+    },
+    "「%@」插件没添加" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The %@ plugin isn’t added"
           }
         }
       }
@@ -10311,16 +10821,6 @@
         }
       }
     },
-    "「已复制」这类提示停多久" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "How long notices like “Copied” stay"
-          }
-        }
-      }
-    },
     "「常用」和按使用习惯的排序会从头开始学，收藏不动。" : {
       "localizations" : {
         "en" : {
@@ -10337,6 +10837,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Frequently used items and ranking start over. Favorites aren’t affected."
+          }
+        }
+      }
+    },
+    "「控制访达」拒绝过：点「去打开…」，在 系统设置 › %@ › 自动化 里展开 Kitty Tools、打开「访达」。列表里没有 Kitty Tools 的话，在终端里运行「%@」清掉记录，再回来点「授权…」重新问。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“Control Finder” was denied. Click “Turn On…”, then in System Settings › %1$@ › Automation, expand Kitty Tools and turn on Finder. If Kitty Tools isn’t in the list, run “%2$@” in Terminal to clear the record, then come back and click “Allow…” to be asked again."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "「控制访达」拒绝过：点「去打开…」，在 系统设置 › %1$@ › 自动化 里展开 Kitty Tools、打开「访达」。列表里没有 Kitty Tools 的话，在终端里运行「%2$@」清掉记录，再回来点「授权…」重新问。"
           }
         }
       }
@@ -10391,26 +10907,6 @@
         }
       }
     },
-    "一个功能都没勾。以后用得上，到 设置 › 通用 › 功能 里打开。" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No features are checked. When you need one, turn it on in Settings › General › Features."
-          }
-        }
-      }
-    },
-    "一个搜索框打开 App、文件、网页和命令" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Open apps, files, web pages, and commands from one search field"
-          }
-        }
-      }
-    },
     "一个搜索框：打开 App、文件和网页，顺手算算式" : {
       "localizations" : {
         "en" : {
@@ -10457,6 +10953,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A note can be up to 1 MB, so this input wasn’t added"
+          }
+        }
+      }
+    },
+    "一根手指从触控板的某条边上落下、顺着这条边滑：往上、往右是加，往下、往左是减。滑着时指针停在原处；离开这条边、落下第二根手指就停。切换 App 抬起手指才换过去，离开这条边就不换；快进快退只在浏览器、视频播放器里按左右方向键。打开了 设置 › 刘海岛 › 音量与亮度 时亮度、音量显示在刘海上（细调的那一格照旧是系统的提示）。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Put one finger down on an edge of the trackpad and slide along it: up and right raise, down and left lower. The pointer stays put while you slide; moving off the edge or adding a second finger stops it. “Switch Apps” switches when you lift your finger and doesn’t if you move off the edge; “Seek” presses the Left and Right Arrow keys, only in browsers and video players. With Settings › Notch › Volume & Brightness on, brightness and volume show on the Notch (fine steps still show the system’s own indicator)."
+          }
+        }
+      }
+    },
+    "一根手指顺着触控板的边滑动调亮度、音量、切换 App、快进快退，滑着时指针停在原处" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slide one finger along a trackpad edge to change brightness or volume, switch apps, or seek; the pointer stays put while you slide"
           }
         }
       }
@@ -10592,6 +11108,66 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lilac"
+          }
+        }
+      }
+    },
+    "三到五根手指轻点、双击、长按，单指点四个角，打开 Kitty 的功能和启动器命令" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap, double-tap or hold with three to five fingers, or tap a corner with one finger, to open Kitty features and Launcher commands"
+          }
+        }
+      }
+    },
+    "三指" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Three Fingers"
+          }
+        }
+      }
+    },
+    "三指、四指、五指的轻点、双击、长按，和单指在四个角的轻点、双击，各打开一个功能、运行一条启动器命令、发一个快捷键或做一样系统动作，也能只在某个 App 里做" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap, double-tap, or hold with three, four, or five fingers, or tap and double-tap a corner with one finger, to open a feature, run a Launcher command, send a shortcut, or do a system action — everywhere or in just one app"
+          }
+        }
+      }
+    },
+    "三指双击" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Three-Finger Double-Tap"
+          }
+        }
+      }
+    },
+    "三指轻点" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Three-Finger Tap"
+          }
+        }
+      }
+    },
+    "三指长按" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Three-Finger Hold"
           }
         }
       }
@@ -10776,6 +11352,16 @@
         }
       }
     },
+    "上次意外退出了" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quit unexpectedly last time"
+          }
+        }
+      }
+    },
     "上班" : {
       "localizations" : {
         "en" : {
@@ -10792,6 +11378,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Move Up"
+          }
+        }
+      }
+    },
+    "上边" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Top"
           }
         }
       }
@@ -10882,6 +11478,16 @@
         }
       }
     },
+    "下边" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bottom"
+          }
+        }
+      }
+    },
     "不会写也没关系：把这份写法说明复制给你常用的 AI，在最后一段写上想让脚本做什么，AI 会照规矩写好。把它给的脚本复制下来，回到「脚本命令」点「从剪贴板新建」，看一眼就能存。" : {
       "localizations" : {
         "en" : {
@@ -10962,6 +11568,16 @@
         }
       }
     },
+    "不压缩，只打成一个包；照片、视频这类已经压过的最快" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No compression; fastest for photos and videos that are already compressed"
+          }
+        }
+      }
+    },
     "不填就只导入服务，不导入密钥。" : {
       "localizations" : {
         "en" : {
@@ -10992,16 +11608,6 @@
         }
       }
     },
-    "不常改的外观和图标" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Appearance and icons you rarely change"
-          }
-        }
-      }
-    },
     "不是 UTF-8 文本" : {
       "localizations" : {
         "en" : {
@@ -11028,6 +11634,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Not an archive, or the format isn’t supported"
+          }
+        }
+      }
+    },
+    "不显示时间" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Time Hidden"
           }
         }
       }
@@ -11132,16 +11748,6 @@
         }
       }
     },
-    "不让电脑睡、不让屏幕熄" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Keeps your Mac and display awake"
-          }
-        }
-      }
-    },
     "不让电脑睡、不让屏幕熄：手动开一段，或按时段自动开" : {
       "localizations" : {
         "en" : {
@@ -11182,6 +11788,16 @@
         }
       }
     },
+    "不设就空着" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leave blank for none"
+          }
+        }
+      }
+    },
     "不进废纸篓、删了找不回来；一定先问一遍" : {
       "localizations" : {
         "en" : {
@@ -11198,6 +11814,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "This skips the Trash and can’t be undone."
+          }
+        }
+      }
+    },
+    "不遮屏" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear"
+          }
+        }
+      }
+    },
+    "不遮屏时：用鼠标按住屏幕顶上的胶囊 2 秒，或点菜单栏图标里的「退出」" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In the Clear style: hold the pill at the top of the screen for 2 seconds, or choose Exit from the menu bar icon"
           }
         }
       }
@@ -11342,6 +11978,16 @@
         }
       }
     },
+    "两次输的密码不一样" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The passwords don’t match"
+          }
+        }
+      }
+    },
     "两者" : {
       "localizations" : {
         "en" : {
@@ -11452,6 +12098,26 @@
         }
       }
     },
+    "主界面的图标" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Home icons"
+          }
+        }
+      }
+    },
+    "主界面里的格子" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Items on Home"
+          }
+        }
+      }
+    },
     "举手" : {
       "localizations" : {
         "en" : {
@@ -11548,12 +12214,52 @@
         }
       }
     },
+    "五指" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Five Fingers"
+          }
+        }
+      }
+    },
+    "五指双击" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Five-Finger Double-Tap"
+          }
+        }
+      }
+    },
     "五指捏合" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Five-Finger Pinch"
+          }
+        }
+      }
+    },
+    "五指轻点" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Five-Finger Tap"
+          }
+        }
+      }
+    },
+    "五指长按" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Five-Finger Hold"
           }
         }
       }
@@ -11584,6 +12290,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Brightness"
+          }
+        }
+      }
+    },
+    "亮度、音量每一步只走系统的四分之一格，同按住 ⇧⌥ 再按亮度键、音量键。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Each step moves brightness or volume by a quarter of the system’s step, like pressing the brightness or volume keys while holding ⇧⌥."
           }
         }
       }
@@ -11724,6 +12440,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Draw rectangles and ellipses from the center, or resize from the center"
+          }
+        }
+      }
+    },
+    "从主界面拿掉" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove from Home"
+          }
+        }
+      }
+    },
+    "从主界面隐藏" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide from Home"
           }
         }
       }
@@ -11924,6 +12660,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Also list it under “New File”"
+          }
+        }
+      }
+    },
+    "以后用得上，到 设置 › 通用 › 功能 里打开" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn features on anytime in Settings › General › Features"
           }
         }
       }
@@ -12174,6 +12920,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Translate on Copy will turn on (copied foreign-language text is sent to translation services automatically)"
+          }
+        }
+      }
+    },
+    "会打开抢先体验" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Early Access will turn on"
           }
         }
       }
@@ -12642,16 +13398,6 @@
         }
       }
     },
-    "便签长什么样、放在屏幕哪里" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "How notes look and where they sit on screen"
-          }
-        }
-      }
-    },
     "便签，%lld 条" : {
       "localizations" : {
         "en" : {
@@ -12907,22 +13653,22 @@
         }
       }
     },
-    "停一下就展开，不用点" : {
+    "做好了 %lld 个" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A brief hover expands it"
+            "value" : "%lld done"
           }
         }
       }
     },
-    "停上去鼓起一点，点一下打开" : {
+    "做好了 %lld 个 · 做好的那几样原件移到了废纸篓" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hover to bulge, click to open"
+            "value" : "%lld done · Their originals were moved to the Trash"
           }
         }
       }
@@ -12943,6 +13689,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Stopped"
+          }
+        }
+      }
+    },
+    "停了，原件没动" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stopped; originals were left in place"
           }
         }
       }
@@ -13218,6 +13974,16 @@
         }
       }
     },
+    "允许读取 Safari 书签" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow reading Safari bookmarks"
+          }
+        }
+      }
+    },
     "充电中" : {
       "localizations" : {
         "en" : {
@@ -13308,6 +14074,28 @@
         }
       }
     },
+    "先开 %lld 项授权" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Permission First"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Permissions First"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "先开一项授权" : {
       "localizations" : {
         "en" : {
@@ -13338,6 +14126,16 @@
         }
       }
     },
+    "先收到还没正式发布的版本" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Get new versions before their official release"
+          }
+        }
+      }
+    },
     "先清空搜索，再按一次收起；点外面、切 App 也收起" : {
       "localizations" : {
         "en" : {
@@ -13364,6 +14162,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Confirm before running"
+          }
+        }
+      }
+    },
+    "光盘映像，给虚拟机、刻录用" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disc image for virtual machines and burning"
           }
         }
       }
@@ -13454,16 +14262,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A full-screen grid of app icons: flip pages, search, and drag apps into folders"
-          }
-        }
-      }
-    },
-    "全屏的图标网格怎么排、怎么打开" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "How the full-screen app grid is laid out and opened"
           }
         }
       }
@@ -13588,6 +14386,16 @@
         }
       }
     },
+    "全部显示" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All shown"
+          }
+        }
+      }
+    },
     "全部跳过了：%@" : {
       "localizations" : {
         "en" : {
@@ -13608,6 +14416,86 @@
         }
       }
     },
+    "共 %lld 条 · 一直留着" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld item · Kept forever"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld items · Kept forever"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "共 %lld 条 · 保留 %lld 天" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$#@items@ · Kept for %2$#@days@"
+          },
+          "substitutions" : {
+            "days" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg day"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg days"
+                    }
+                  }
+                }
+              }
+            },
+            "items" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg item"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg items"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "共 %1$lld 条 · 保留 %2$lld 天"
+          }
+        }
+      }
+    },
     "共 %lld 条 · 收藏 %lld" : {
       "localizations" : {
         "en" : {
@@ -13620,6 +14508,16 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "共 %1$lld 条 · 收藏 %2$lld"
+          }
+        }
+      }
+    },
+    "共享…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share…"
           }
         }
       }
@@ -13670,16 +14568,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "When off, notes still open from shortcuts, the Launcher, and the All Notes window. Move the pointer to the pill on the screen edge to expand a column of tabs; click one and its note slides out from the edge. Hold ⌥ and drag the pill to change the side or height. Right-click a tab to pin it, change its color, float it on the screen, archive it, or delete it; right-click “+” or the space between tabs for New Note, All Notes, and Settings. An open note closes when you click elsewhere, unless it’s pinned (⌘P). Drag the tab on the side of an open note outward to float the note on the screen, where you can resize it. Floating notes stay above other windows; once pinned (⌘P), they return to the same place after a restart."
-          }
-        }
-      }
-    },
-    "关掉后只有搜索框和收藏" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "When off, just the search field and favorites"
           }
         }
       }
@@ -13780,6 +14668,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Features that are off disappear from shortcuts, the menu bar, and the Launcher, and don’t run in the background; their data and settings stay and come back when you turn them on."
+          }
+        }
+      }
+    },
+    "关掉的只是主界面上不显示，快捷键、菜单栏菜单和启动器里照旧有。拖动调整先后；不分组时整片一起排。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turning one off only hides it from Home; its shortcut, the menu bar menu, and the Launcher still have it. Drag to reorder; without grouping, all items are ordered together."
           }
         }
       }
@@ -14306,6 +15204,26 @@
         }
       }
     },
+    "再点一次强制结束" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Click Again to Force End"
+          }
+        }
+      }
+    },
+    "再点一次强制退出" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Click Again to Force Quit"
+          }
+        }
+      }
+    },
     "再点一次放弃" : {
       "localizations" : {
         "en" : {
@@ -14326,6 +15244,26 @@
         }
       }
     },
+    "再点一次结束" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Click Again to End"
+          }
+        }
+      }
+    },
+    "再点一次退出" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Click Again to Quit"
+          }
+        }
+      }
+    },
     "再试一次" : {
       "localizations" : {
         "en" : {
@@ -14342,6 +15280,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Confirm password"
+          }
+        }
+      }
+    },
+    "再输一次密码" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter the password again"
           }
         }
       }
@@ -14476,12 +15424,32 @@
         }
       }
     },
+    "几点开始、过了多久；定了自动结束的是还剩多久" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When it started and how long it’s been, or the time left if it ends on its own"
+          }
+        }
+      }
+    },
     "几秒内点「恢复」能放回来" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Click Restore within a few seconds to bring it back"
+          }
+        }
+      }
+    },
+    "分别压缩每一项（%lld 个包）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compress each item separately (%lld archives)"
           }
         }
       }
@@ -14526,16 +15494,6 @@
         }
       }
     },
-    "切到放歌的 App 时收起" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hides while you’re in the playing app"
-          }
-        }
-      }
-    },
     "切回「%@」点一下别的输入框，或者退出它" : {
       "localizations" : {
         "en" : {
@@ -14546,12 +15504,52 @@
         }
       }
     },
+    "切换 App" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switch Apps"
+          }
+        }
+      }
+    },
+    "切换 App 一排几个" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apps per Row in Switcher"
+          }
+        }
+      }
+    },
     "切换 App 时，在切换器上方显示选中那个 App 的窗口" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Shows the selected app’s windows above the app switcher"
+          }
+        }
+      }
+    },
+    "切换 App 的面板一排最多摆几个图标；屏幕摆不下时少摆几个。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The most app icons the switcher shows in one row; fewer if they don’t fit on the screen."
+          }
+        }
+      }
+    },
+    "切换全屏" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toggle Full Screen"
           }
         }
       }
@@ -14846,16 +15844,6 @@
         }
       }
     },
-    "刘海两边显示封面和跳动条" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Artwork and a waveform beside the notch"
-          }
-        }
-      }
-    },
     "刘海两边显示模式的图标和名字；勿扰、睡眠、工作和自己建的模式都认。读的是系统日志里专注模式的切换记录，不要授权；开着时常驻一个约 4 MB 的小进程，这里和提醒都用不着时退出。" : {
       "localizations" : {
         "en" : {
@@ -14886,32 +15874,78 @@
         }
       }
     },
-    "刘海岛的手感和样子" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "How the Notch feels and looks"
-          }
-        }
-      }
-    },
-    "刘海那块屏全屏时不出现" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hidden when the notched screen is full screen"
-          }
-        }
-      }
-    },
     "刚刚" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "just now"
+          }
+        }
+      }
+    },
+    "刚才有 %lld 条没有记录：疑似密钥或卡号、超过 5 MB" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Skipped %lld copy: likely secret or over 5 MB"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Skipped %lld copies: likely secrets or over 5 MB"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "刚才有 %lld 条疑似密钥或卡号没有记录" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Skipped %lld copy that looked like a secret or card number"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Skipped %lld copies that looked like secrets or card numbers"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "刚才有 %lld 条超过 5 MB 的文字没有记录" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Skipped %lld text copy over 5 MB"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Skipped %lld text copies over 5 MB"
+                }
+              }
+            }
           }
         }
       }
@@ -15500,16 +16534,6 @@
         }
       }
     },
-    "到点提醒你，时间和方式你来定" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reminders at the times and in the ways you choose"
-          }
-        }
-      }
-    },
     "到点提醒你：一次、每天、每周或每隔一阵" : {
       "localizations" : {
         "en" : {
@@ -15700,16 +16724,6 @@
         }
       }
     },
-    "剪贴板历史留多久、怎么粘贴、哪些不记" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "How long Clipboard History keeps items, how it pastes, what it skips"
-          }
-        }
-      }
-    },
     "剪贴板图片" : {
       "localizations" : {
         "en" : {
@@ -15860,6 +16874,16 @@
         }
       }
     },
+    "功能：%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Features: %@"
+          }
+        }
+      }
+    },
     "加了 Kitty Tools 滤镜的专注模式开着时，这一条照样按上面的方式提醒" : {
       "localizations" : {
         "en" : {
@@ -15966,36 +16990,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The selected categories stay the same across your computers; deselecting one just stops syncing it. Each computer writes only to its own part and reads everyone’s; changes usually arrive within seconds to a few minutes (depending on the sync service; about once a minute with a server). When two computers change the same item, the later change wins (the other version of a note goes to Recently Deleted); snippets, favorites, and words deleted elsewhere are just no longer favorites on this Mac; if a round would delete too much, syncing pauses to ask first. After you stop syncing, the folder’s contents stay, and nothing on this Mac changes."
-          }
-        }
-      }
-    },
-    "勾上的功能没有默认快捷键：点菜单栏图标就能用，\n想用键叫出来到 设置 › 快捷键 里设一个。" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The features you checked have no default shortcuts: use them from the menu bar icon,\nor set a key in Settings › Shortcuts."
-          }
-        }
-      }
-    },
-    "勾上的功能要用到它们，各管什么写在下面。\n点「去授权」后在系统设置里打开开关，回到这里状态会自己变。" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The features you checked need these; what each is for is below.\nClick Grant Access, turn on the switch in System Settings, and the status here updates by itself."
-          }
-        }
-      }
-    },
-    "勾上的功能要用到它，管什么写在下面。\n点「去授权」后在系统设置里打开开关，回到这里状态会自己变。" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The features you checked need this; what it’s for is below.\nClick Grant Access, turn on the switch in System Settings, and the status here updates by itself."
           }
         }
       }
@@ -16170,16 +17164,6 @@
         }
       }
     },
-    "单击窗口截下时四角透明、四周带阴影" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A clicked window gets transparent corners and a shadow"
-          }
-        }
-      }
-    },
     "单击翻译" : {
       "localizations" : {
         "en" : {
@@ -16310,16 +17294,6 @@
         }
       }
     },
-    "卡片背后越靠近越模糊" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Blurs what’s behind the card"
-          }
-        }
-      }
-    },
     "印地语" : {
       "localizations" : {
         "en" : {
@@ -16410,6 +17384,26 @@
         }
       }
     },
+    "压缩 %lld 项" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compress %lld Items"
+          }
+        }
+      }
+    },
+    "压缩「%@」" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compress “%@”"
+          }
+        }
+      }
+    },
     "压缩包不在了，或者不是能解的格式" : {
       "localizations" : {
         "en" : {
@@ -16450,12 +17444,42 @@
         }
       }
     },
+    "压缩包在要移走的文件夹里面，原件没动" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The archive is inside a folder that would be moved; originals were left in place"
+          }
+        }
+      }
+    },
+    "压缩包放在旁边，重名时名字加「 2」。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The archive goes next to the items; if the name is taken, “ 2” is added."
+          }
+        }
+      }
+    },
     "压缩包放在旁边，重名的自动加「 2」；zip 里的中文名到别的系统上解开也不乱码，也不夹带 Mac 的隐藏文件（.DS_Store、._*、__MACOSX）。解压时只有一样东西就直接放在包旁边，几样就放进和包同名的文件夹；按住 ⌥ 右键是「解压到…」，自己选放在哪；别的系统打的 zip，中文名也解得对。修复乱码文件名之后，刘海岛上能撤销。包里不带访达的标签、替身和自定义图标，要在 Mac 之间原样传，用访达自带的「压缩」。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Archives go next to the originals, and duplicate names get “ 2” added. Chinese names in a zip stay readable on other systems, and Mac hidden files (.DS_Store, ._*, __MACOSX) are left out. When extracting, a single item goes right next to the archive; several go into a folder named after it. Hold ⌥ while right-clicking for “Extract To…” to choose where. Chinese names in zips made on other systems also come out right. After fixing garbled filenames, you can undo from the Notch. Archives don’t keep Finder tags, aliases, or custom icons; to move files between Macs as they are, use Finder’s own “Compress”."
+          }
+        }
+      }
+    },
+    "压缩包没通过检查，原件没动" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The archive failed the check; originals were left in place"
           }
         }
       }
@@ -16470,12 +17494,32 @@
         }
       }
     },
+    "压缩完把原件移到废纸篓（先检查压缩包能完整解开）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move originals to the Trash afterward (after checking the archive)"
+          }
+        }
+      }
+    },
     "压缩时跳过" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Skip When Compressing"
+          }
+        }
+      }
+    },
+    "压缩级别：" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compression:"
           }
         }
       }
@@ -16768,6 +17812,16 @@
         }
       }
     },
+    "去重新打开…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn On Again…"
+          }
+        }
+      }
+    },
     "参数%lld" : {
       "localizations" : {
         "en" : {
@@ -16858,6 +17912,16 @@
         }
       }
     },
+    "反馈" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Report"
+          }
+        }
+      }
+    },
     "反馈问题" : {
       "localizations" : {
         "en" : {
@@ -16894,6 +17958,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Glowing star"
+          }
+        }
+      }
+    },
+    "发送快捷键" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send Shortcut"
           }
         }
       }
@@ -17202,6 +18276,26 @@
         }
       }
     },
+    "只在「%@」里" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only in %@"
+          }
+        }
+      }
+    },
+    "只在「%@」里做" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only in %@"
+          }
+        }
+      }
+    },
     "只在你右键时动；打开了「⌘X 剪切、⌘V 移动」才看着按给访达的这两个键，别的键不看、不记" : {
       "localizations" : {
         "en" : {
@@ -17288,6 +18382,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Used only in the Translate panel; Translate and Replace Selection and translations put right on screenshots still get plain translations. Explanations are longer than translations and use more of your quota."
+          }
+        }
+      }
+    },
+    "只在这个 App 在前台时做" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only when this app is in front"
           }
         }
       }
@@ -17458,6 +18562,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Magnifier only"
+          }
+        }
+      }
+    },
+    "只有 ZIP 和 DMG 能设密码" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only ZIP and DMG can have a password"
           }
         }
       }
@@ -17712,12 +18826,52 @@
         }
       }
     },
+    "右上角双击" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Top-Right Double-Tap"
+          }
+        }
+      }
+    },
+    "右上角轻点" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Top-Right Tap"
+          }
+        }
+      }
+    },
     "右下角" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bottom Right"
+          }
+        }
+      }
+    },
+    "右下角双击" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bottom-Right Double-Tap"
+          }
+        }
+      }
+    },
+    "右下角轻点" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bottom-Right Tap"
           }
         }
       }
@@ -17732,12 +18886,12 @@
         }
       }
     },
-    "右键 zip、7z、tar.gz、gz 这类压缩包；带密码的 zip 会先问密码" : {
+    "右键 zip、7z、rar、tar.gz、iso、dmg 这类压缩包；带密码的 zip、dmg 会先问密码" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Right-click archives such as zip, 7z, tar.gz, or gz; asks first for the password of a protected zip"
+            "value" : "Right-click archives such as zip, 7z, rar, tar.gz, iso, or dmg; asks first for the password of a protected zip or dmg"
           }
         }
       }
@@ -17762,12 +18916,12 @@
         }
       }
     },
-    "右键文件、文件夹：打成 zip、7z 或 tar.gz 放在旁边" : {
+    "右键文件、文件夹：一键打成 zip、7z、tar.gz；「其他格式和选项…」里还有 tar.xz、dmg、iso 和压缩级别" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Right-click files or folders to pack them into a zip, 7z, or tar.gz next to them"
+            "value" : "Right-click files or folders to make a zip, 7z, or tar.gz in one click; “Other Formats and Options…” adds tar.xz, dmg, iso, and compression levels"
           }
         }
       }
@@ -18580,6 +19734,16 @@
         }
       }
     },
+    "命令" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commands"
+          }
+        }
+      }
+    },
     "命令和别名" : {
       "localizations" : {
         "en" : {
@@ -18756,6 +19920,26 @@
         }
       }
     },
+    "哔哩哔哩 Index" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bilibili Index"
+          }
+        }
+      }
+    },
+    "哪儿都能直接打开" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens anywhere without extra software"
+          }
+        }
+      }
+    },
     "商务" : {
       "localizations" : {
         "en" : {
@@ -18796,12 +19980,52 @@
         }
       }
     },
+    "四指" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Four Fingers"
+          }
+        }
+      }
+    },
+    "四指双击" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Four-Finger Double-Tap"
+          }
+        }
+      }
+    },
     "四指捏合" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Four-Finger Pinch"
+          }
+        }
+      }
+    },
+    "四指轻点" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Four-Finger Tap"
+          }
+        }
+      }
+    },
+    "四指长按" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Four-Finger Hold"
           }
         }
       }
@@ -19168,12 +20392,12 @@
         }
       }
     },
-    "在 GitHub 上新建一个问题（只预填版本号和系统版本）" : {
+    "在 GitHub 上新建一个问题（预填环境信息）" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Opens a new issue on GitHub, prefilled with only the app and system versions"
+            "value" : "Open a new issue on GitHub with your system info filled in"
           }
         }
       }
@@ -19340,6 +20564,26 @@
         }
       }
     },
+    "在主界面显示" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show on Home"
+          }
+        }
+      }
+    },
+    "在主界面显示「%@」" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show %@ on Home"
+          }
+        }
+      }
+    },
     "在任何 App 里单独按住 ⌘ 一会儿，弹出它菜单里的全部快捷键，按菜单分组；按哪个键能换成 ⌥ ⌃ ⇧" : {
       "localizations" : {
         "en" : {
@@ -19360,12 +20604,12 @@
         }
       }
     },
-    "在任何 App 里按下这些键，对应的功能就会出来。\n现在按一下，按过的会打勾。" : {
+    "在任何 App 里按下这些键，对应的功能就会出来" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Press these keys in any app to bring up the feature.\nTry one now; the ones you’ve pressed get a check mark."
+            "value" : "Press these keys in any app to bring up the feature"
           }
         }
       }
@@ -19466,6 +20710,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Search Clipboard History for “%@”"
+          }
+        }
+      }
+    },
+    "在剪贴板面板里编辑" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit in the clipboard panel"
           }
         }
       }
@@ -19620,6 +20874,16 @@
         }
       }
     },
+    "在哪个 App 里做" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Which App"
+          }
+        }
+      }
+    },
     "在图标之间挪选中（鼠标指着不高亮），到页边接着翻页" : {
       "localizations" : {
         "en" : {
@@ -19640,12 +20904,32 @@
         }
       }
     },
+    "在快捷键页里停用了快捷键的 App 里，轻点、长按同样不响应" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taps and holds are also ignored in apps where you turned off shortcuts on the Shortcuts page"
+          }
+        }
+      }
+    },
     "在所有 App 里都展开" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Expands in every app"
+          }
+        }
+      }
+    },
+    "在文件里搜「%@」" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search Files for “%@”"
           }
         }
       }
@@ -19792,6 +21076,16 @@
         }
       }
     },
+    "在设置里确认" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Review in Settings"
+          }
+        }
+      }
+    },
     "在设置里编辑" : {
       "localizations" : {
         "en" : {
@@ -19880,16 +21174,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Show in Finder (files)"
-          }
-        }
-      }
-    },
-    "在访达里右键多出来的几项" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Extra items when you right-click in Finder"
           }
         }
       }
@@ -20040,16 +21324,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Map one key to another on the selected keyboard"
-          }
-        }
-      }
-    },
-    "在钉图的字上拖动就是选字" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Drag over text on a pin to select it"
           }
         }
       }
@@ -20448,16 +21722,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Copying text shows its translation"
-          }
-        }
-      }
-    },
-    "复制文字就弹出翻译" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Copying text pops up a translation"
           }
         }
       }
@@ -20903,16 +22167,6 @@
         }
       }
     },
-    "字号、换行和截图翻译" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Text size, line breaks, and screenshot translation"
-          }
-        }
-      }
-    },
     "字母、数字和符号" : {
       "localizations" : {
         "en" : {
@@ -20981,6 +22235,26 @@
         }
       }
     },
+    "存储、拖出去、拷贝、共享的都按这个大小。截图历史里留的原图不变。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Used for saving, dragging out, copying and sharing. Originals kept in Screenshot History don’t change."
+          }
+        }
+      }
+    },
+    "存储、拖出去、拷贝成文件、共享的都是 JPG；拷贝的图像照旧是 PNG。截图历史里留的原图不变。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saving, dragging out, copying as a file and sharing all use JPG; copied images stay PNG. Originals kept in Screenshot History don’t change."
+          }
+        }
+      }
+    },
     "存储到「%@」" : {
       "localizations" : {
         "en" : {
@@ -21007,6 +22281,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Save options"
+          }
+        }
+      }
+    },
+    "存成 JPG" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save as JPG"
           }
         }
       }
@@ -21128,6 +22412,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Done: save the annotations back to Screenshot History without exporting"
+          }
+        }
+      }
+    },
+    "完整的崩溃报告在访达里选中了，改成 .txt 就能拖进来" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The full crash report is selected in Finder; rename it to .txt to attach it here"
           }
         }
       }
@@ -21348,6 +22642,16 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "密码：" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Password:"
           }
         }
       }
@@ -21768,6 +23072,16 @@
         }
       }
     },
+    "层次" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Layered"
+          }
+        }
+      }
+    },
     "居中" : {
       "localizations" : {
         "en" : {
@@ -21874,6 +23188,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Stopped automatically because the display changed"
+          }
+        }
+      }
+    },
+    "屏幕照常显示，只拦键盘" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The screen stays visible; only the keyboard is blocked"
+          }
+        }
+      }
+    },
+    "屏幕照常显示，拦住键盘、鼠标和触控板" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The screen stays visible; the keyboard, mouse and trackpad are blocked"
           }
         }
       }
@@ -22120,12 +23454,52 @@
         }
       }
     },
+    "左上角双击" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Top-Left Double-Tap"
+          }
+        }
+      }
+    },
+    "左上角轻点" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Top-Left Tap"
+          }
+        }
+      }
+    },
     "左下角" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bottom Left"
+          }
+        }
+      }
+    },
+    "左下角双击" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bottom-Left Double-Tap"
+          }
+        }
+      }
+    },
+    "左下角轻点" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bottom-Left Tap"
           }
         }
       }
@@ -22204,6 +23578,26 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "已从主界面拿掉" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Removed from Home"
+          }
+        }
+      }
+    },
+    "已从列表里拿掉" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Removed from the list"
           }
         }
       }
@@ -22486,6 +23880,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Turned Off (%lld)"
+          }
+        }
+      }
+    },
+    "已分别压缩" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compressed separately"
           }
         }
       }
@@ -23712,6 +25116,16 @@
         }
       }
     },
+    "已拷贝环境信息" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "System info copied"
+          }
+        }
+      }
+    },
     "已拷贝终端写法的路径" : {
       "localizations" : {
         "en" : {
@@ -23976,6 +25390,16 @@
         }
       }
     },
+    "已放到主界面" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Added to Home"
+          }
+        }
+      }
+    },
     "已放回" : {
       "localizations" : {
         "en" : {
@@ -24046,6 +25470,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Archive put back"
+          }
+        }
+      }
+    },
+    "已放回原件" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Originals put back"
           }
         }
       }
@@ -25290,16 +26724,6 @@
         }
       }
     },
-    "开始框选时屏幕上方的一行提示" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A hint line at the top as you start"
-          }
-        }
-      }
-    },
     "开始（无限期）" : {
       "localizations" : {
         "en" : {
@@ -25376,6 +26800,16 @@
         }
       }
     },
+    "开着「轻点来点按」，点在最边上才认得出" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With “Tap to click” on, only taps at the very edge count"
+          }
+        }
+      }
+    },
     "开着任何专注模式（勿扰、睡眠、工作、自己建的）都算。滤镜里另选了的模式以滤镜为准：比如这里选「照常提醒」，只给「工作」加滤镜选「只在刘海上挂图标」。挂在刘海上的提醒，专注模式结束后一起弹一次。要紧的提醒在它的详情里打开「专注模式时也照常提醒」。" : {
       "localizations" : {
         "en" : {
@@ -25392,16 +26826,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Keep it on the notch while on"
-          }
-        }
-      }
-    },
-    "开着时刘海左边一直有它的图标" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Its icon stays on the left while on"
           }
         }
       }
@@ -25528,6 +26952,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Force Quit an App…"
+          }
+        }
+      }
+    },
+    "强劲" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strong"
           }
         }
       }
@@ -25830,22 +27264,12 @@
         }
       }
     },
-    "录屏的画质和声音，录音录什么" : {
+    "录屏要用" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Screen recording quality and sound, and what audio recordings capture"
-          }
-        }
-      }
-    },
-    "录屏要用，授权后可能要重新打开本 App" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Needed to record the screen. You may need to reopen the app after allowing it."
+            "value" : "Needed to record the screen"
           }
         }
       }
@@ -25890,12 +27314,12 @@
         }
       }
     },
-    "录系统声音要用，授权后可能要重新打开本 App" : {
+    "录系统声音要用" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Needed to record system audio. You may need to reopen the app after allowing it."
+            "value" : "Needed to record system audio"
           }
         }
       }
@@ -26174,26 +27598,6 @@
         }
       }
     },
-    "快捷动作下面一块这个月的日历" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This month’s calendar below the quick actions"
-          }
-        }
-      }
-    },
-    "快捷动作下面列最近 10 条" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The last 10, below the quick actions"
-          }
-        }
-      }
-    },
     "快捷动作和最近的提示都关着" : {
       "localizations" : {
         "en" : {
@@ -26290,6 +27694,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Keyboard Shortcuts"
+          }
+        }
+      }
+    },
+    "快进快退" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seek"
           }
         }
       }
@@ -26775,16 +28189,6 @@
         }
       }
     },
-    "截下来、录下来的画面里没有刘海岛和它上面的提示" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Screenshots and recordings leave out the Notch and its notices"
-          }
-        }
-      }
-    },
     "截取上次区域" : {
       "localizations" : {
         "en" : {
@@ -26855,12 +28259,12 @@
         }
       }
     },
-    "截图、录屏时不显示刘海岛" : {
+    "截图、录屏时藏起来" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hide the Notch in screenshots and recordings"
+            "value" : "Hide in screenshots and recordings"
           }
         }
       }
@@ -26983,6 +28387,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Change the Screenshot History storage limit to “%@”?"
+          }
+        }
+      }
+    },
+    "截图和录屏选项" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screenshot and Recording Options"
           }
         }
       }
@@ -27233,16 +28647,6 @@
         }
       }
     },
-    "截完的图放哪、怎么拷、留不留历史" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Where screenshots go, how they’re copied, and the history"
-          }
-        }
-      }
-    },
     "截屏失败" : {
       "localizations" : {
         "en" : {
@@ -27283,6 +28687,26 @@
         }
       }
     },
+    "所有 App" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All Apps"
+          }
+        }
+      }
+    },
+    "所有 App 里都做" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In all apps"
+          }
+        }
+      }
+    },
     "所有便签里正文的大小" : {
       "localizations" : {
         "en" : {
@@ -27299,16 +28723,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Line spacing of note text everywhere"
-          }
-        }
-      }
-    },
-    "所有全局快捷键" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "All global shortcuts"
           }
         }
       }
@@ -27339,6 +28753,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Manual Order"
+          }
+        }
+      }
+    },
+    "手指顺着边滑多远算一步，按这条边的长度算。越小越灵敏。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How far your finger slides along the edge for one step, as a share of the edge’s length. Smaller is more sensitive."
           }
         }
       }
@@ -27515,6 +28939,16 @@
         }
       }
     },
+    "打开 Spotlight 设置" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Spotlight Settings"
+          }
+        }
+      }
+    },
     "打开 设置 › 便签（同工具栏的「便签设置」）" : {
       "localizations" : {
         "en" : {
@@ -27585,12 +29019,32 @@
         }
       }
     },
+    "打开…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn On…"
+          }
+        }
+      }
+    },
     "打开「%@」" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Opens “%@”"
+          }
+        }
+      }
+    },
+    "打开「%@」功能" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn on %@"
           }
         }
       }
@@ -27651,6 +29105,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open Home"
+          }
+        }
+      }
+    },
+    "打开了，但访达没有把它跑起来，右键里没有这几项" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It’s on, but Finder isn’t running it, so these items won’t appear when you right-click"
+          }
+        }
+      }
+    },
+    "打开储存空间" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Storage Settings"
           }
         }
       }
@@ -28331,6 +29805,16 @@
         }
       }
     },
+    "抢先体验" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Early Access"
+          }
+        }
+      }
+    },
     "拉到最左：不平滑，只按下面的开关反向" : {
       "localizations" : {
         "en" : {
@@ -28471,16 +29955,6 @@
         }
       }
     },
-    "拖动调整顺序，结果按这个顺序显示；排在最前、翻译成功的那个服务的结果写入历史、用于自动复制和收藏。点一行进入设置。删掉的内置服务可以从「+」加回来，密钥还在。" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Drag to reorder; results appear in this order. The first service that translates successfully is used for history, auto-copy, and favorites. Click a row to open its settings. Removed built-in services can be added back with “+”, and their keys are kept."
-          }
-        }
-      }
-    },
     "拖左右两边改宽度，拖下边改最多显示几行。" : {
       "localizations" : {
         "en" : {
@@ -28571,6 +30045,16 @@
         }
       }
     },
+    "拷贝 %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy %@"
+          }
+        }
+      }
+    },
     "拷贝 %lld 项" : {
       "localizations" : {
         "en" : {
@@ -28603,6 +30087,16 @@
         }
       }
     },
+    "拷贝位置" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy Location"
+          }
+        }
+      }
+    },
     "拷贝命令" : {
       "localizations" : {
         "en" : {
@@ -28629,6 +30123,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Copy File"
+          }
+        }
+      }
+    },
+    "拷贝环境信息" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy System Info"
           }
         }
       }
@@ -28865,12 +30369,12 @@
         }
       }
     },
-    "按住 Esc 两秒；或者动一下鼠标，再用鼠标按住屏幕底部出现的提示两秒。到了自动结束的时间、解锁电脑回来时，也会结束。" : {
+    "按住 Esc 两秒；或者动一下鼠标，再用鼠标按住屏幕底部出现的提示两秒（不遮屏的按住顶上的胶囊，或点菜单栏图标里的「退出」）。到了自动结束的时间、解锁电脑回来时，也会结束。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hold Esc for 2 seconds, or move the mouse and hold the notice that appears at the bottom of the screen for 2 seconds. It also ends at its end time, or when you unlock your Mac."
+            "value" : "Hold Esc for 2 seconds, or move the mouse and hold the notice that appears at the bottom of the screen for 2 seconds (in the Clear style, hold the pill at the top, or choose Exit from the menu bar icon). It also ends at its end time, or when you unlock your Mac."
           }
         }
       }
@@ -28971,6 +30475,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Press Delete to remove"
+          }
+        }
+      }
+    },
+    "按功能分组" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Group by feature"
           }
         }
       }
@@ -29259,6 +30773,16 @@
         }
       }
     },
+    "换一个免费服务" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try a Free Service"
+          }
+        }
+      }
+    },
     "换一个键" : {
       "localizations" : {
         "en" : {
@@ -29373,16 +30897,6 @@
         }
       }
     },
-    "换模式时在刘海两边显示 2 秒" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Shows for 2 seconds when a Focus changes"
-          }
-        }
-      }
-    },
     "换歌时显示歌名" : {
       "localizations" : {
         "en" : {
@@ -29493,12 +31007,32 @@
         }
       }
     },
+    "授权显示给了，却接不住这两个键：在系统设置里把 Kitty Tools 的「辅助功能」关掉再打开" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Access shows as granted, but these two keys can’t be caught: turn Accessibility for Kitty Tools off and on again in System Settings"
+          }
+        }
+      }
+    },
     "授权显示给了，却接不住这几个键：到 系统设置 › %@ › 辅助功能 里把它关掉再打开。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Access shows as granted, but these keys can’t be caught: turn Kitty Tools off and on again in System Settings › %@ › Accessibility."
+          }
+        }
+      }
+    },
+    "授权显示给了，却留不住指针：在系统设置里把 Kitty Tools 的「辅助功能」关掉再打开" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Access shows as granted, but the pointer can’t be held in place: turn Accessibility for Kitty Tools off and on again in System Settings"
           }
         }
       }
@@ -29773,16 +31307,6 @@
         }
       }
     },
-    "提示从屏幕顶部正中冒出来，有刘海时点一下刘海能看最近几条\n点菜单栏图标看全部功能；换键、看面板里的按键：设置 › 快捷键" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Notices pop up at the top center of the screen; on a Mac with a notch, click it for the latest few\nClick the menu bar icon for all features; to change keys or see keys in panels: Settings › Shortcuts"
-          }
-        }
-      }
-    },
     "提示停多久" : {
       "localizations" : {
         "en" : {
@@ -29829,6 +31353,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reminders,Timer,Alarm,Countdown,Drink Water,Break,Eye Rest,Sitting,Walk,Snooze,Postpone,Interval,Every Day,Weekdays,Weekly,Monthly,Once,Notch,Glow,Full Screen,Sound,Alert Sound,Speak,Nag,Missed"
+          }
+        }
+      }
+    },
+    "提醒倒数、下一个日程挂在菜单栏上，点一下展开成卡片" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reminder countdowns and your next event sit in the menu bar; click one to open a card"
           }
         }
       }
@@ -29983,6 +31517,16 @@
         }
       }
     },
+    "插件：%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plugins: %@"
+          }
+        }
+      }
+    },
     "插入" : {
       "localizations" : {
         "en" : {
@@ -30043,6 +31587,16 @@
         }
       }
     },
+    "搜的是主目录里 Spotlight 收录的文件，不含外接盘和 build、dist 这类目录" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Home folder only, not external drives or build/dist folders"
+          }
+        }
+      }
+    },
     "搜索" : {
       "localizations" : {
         "en" : {
@@ -30053,12 +31607,12 @@
         }
       }
     },
-    "搜索 App、网址、命令或文件" : {
+    "搜索 App、算式；空格开头搜文件" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Search apps, URLs, commands, or files"
+            "value" : "Search apps or do math; start with a space for files"
           }
         }
       }
@@ -30179,6 +31733,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Search collections"
+          }
+        }
+      }
+    },
+    "搜索文件" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search Files"
           }
         }
       }
@@ -31033,6 +32597,16 @@
         }
       }
     },
+    "放到主界面" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add to Home"
+          }
+        }
+      }
+    },
     "放回" : {
       "localizations" : {
         "en" : {
@@ -31061,6 +32635,16 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "放回了 %lld 样；别的不在废纸篓里了，或者原来的文件夹写不了" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Put back %lld items; the rest are no longer in the Trash, or their folders can’t be written to"
           }
         }
       }
@@ -31107,12 +32691,32 @@
         }
       }
     },
+    "放回原件" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Put Back Originals"
+          }
+        }
+      }
+    },
     "放在这里" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Put Here"
+          }
+        }
+      }
+    },
+    "放大" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoom In"
           }
         }
       }
@@ -31463,16 +33067,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Files and Folders"
-          }
-        }
-      }
-    },
-    "文件大小和录音怎么开始" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "File size, and how audio recording starts"
           }
         }
       }
@@ -31919,6 +33513,16 @@
         }
       }
     },
+    "新建提醒：%@…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New Reminder: %@…"
+          }
+        }
+      }
+    },
     "新建收藏夹" : {
       "localizations" : {
         "en" : {
@@ -31965,6 +33569,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "New Snippet"
+          }
+        }
+      }
+    },
+    "新建片段…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New Snippet…"
           }
         }
       }
@@ -32345,6 +33959,36 @@
         }
       }
     },
+    "映像正打开着，先推出再解压" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The image is open; eject it first, then extract"
+          }
+        }
+      }
+    },
+    "映像里是空的" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The image is empty"
+          }
+        }
+      }
+    },
+    "映像里没有能挂上的卷" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The image has no volume that can be mounted"
+          }
+        }
+      }
+    },
     "映射交给系统做，不看你按了什么键；只在键盘连上、断开和电脑醒来时核对一遍" : {
       "localizations" : {
         "en" : {
@@ -32695,6 +34339,16 @@
         }
       }
     },
+    "显示时间" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show Time"
+          }
+        }
+      }
+    },
     "显示点按：关" : {
       "localizations" : {
         "en" : {
@@ -32721,16 +34375,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Show Menu"
-          }
-        }
-      }
-    },
-    "显示透镜" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Show the Lens"
           }
         }
       }
@@ -32947,6 +34591,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "More: History, Export, Translate on Copy, Settings"
+          }
+        }
+      }
+    },
+    "更小" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Smaller"
+          }
+        }
+      }
+    },
+    "更快" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Faster"
           }
         }
       }
@@ -33543,6 +35207,16 @@
         }
       }
     },
+    "有 %lld 样没能移到废纸篓" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld items couldn’t be moved to the Trash"
+          }
+        }
+      }
+    },
     "有 %lld 段放不下，译文放在卡片里" : {
       "localizations" : {
         "en" : {
@@ -33691,6 +35365,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Numbered List"
+          }
+        }
+      }
+    },
+    "有按「压缩时跳过」没放进包里的，原件没动" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some items were skipped by “Skip When Compressing”; originals were left in place"
+          }
+        }
+      }
+    },
+    "有文件太大，这种格式放不下" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A file is too large for this format"
           }
         }
       }
@@ -34655,6 +36349,16 @@
         }
       }
     },
+    "查看" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "View"
+          }
+        }
+      }
+    },
     "查看全部快捷键…" : {
       "localizations" : {
         "en" : {
@@ -34893,6 +36597,16 @@
         }
       }
     },
+    "格式：" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Format:"
+          }
+        }
+      }
+    },
     "桃" : {
       "comment" : "便签纸色的名字",
       "localizations" : {
@@ -34920,26 +36634,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Select like a screenshot; double-clicking the selection also starts, and Esc cancels."
-          }
-        }
-      }
-    },
-    "框选和识别的细节" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Details for selecting and detecting"
-          }
-        }
-      }
-    },
-    "框选完工具栏贴在选区下方" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The toolbar sits below the selection"
           }
         }
       }
@@ -35226,6 +36920,16 @@
         }
       }
     },
+    "正在分别压缩 %lld 项…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compressing %lld items separately…"
+          }
+        }
+      }
+    },
     "正在压缩…" : {
       "localizations" : {
         "en" : {
@@ -35486,6 +37190,16 @@
         }
       }
     },
+    "正在检查压缩包" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checking the archive"
+          }
+        }
+      }
+    },
     "正在检查更新…" : {
       "localizations" : {
         "en" : {
@@ -35660,6 +37374,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Converting to GIF…"
+          }
+        }
+      }
+    },
+    "正在运行" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Running"
           }
         }
       }
@@ -35964,12 +37688,32 @@
         }
       }
     },
+    "每次复制" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every Copy"
+          }
+        }
+      }
+    },
     "每次睡眠都关：开着盖子时只能用电脑自己的键盘、触控板叫醒它" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Turns off at every sleep: with the lid open, only the built-in keyboard and trackpad can wake your Mac"
+          }
+        }
+      }
+    },
+    "每步距离" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Step Distance"
           }
         }
       }
@@ -36000,6 +37744,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "At an Interval"
+          }
+        }
+      }
+    },
+    "比 TAR.GZ 小一点、慢一点" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A little smaller and slower than TAR.GZ"
+          }
+        }
+      }
+    },
+    "比 TAR.GZ 小得多，也慢得多" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Much smaller than TAR.GZ, and much slower"
+          }
+        }
+      }
+    },
+    "比 ZIP 小；Mac 和 Windows 11 自带的工具都能打开" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Smaller than ZIP; opens with the built-in tools on Mac and Windows 11"
           }
         }
       }
@@ -36419,6 +38193,16 @@
         }
       }
     },
+    "没找到触控板，连上以后自动接上" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No trackpad found. It works as soon as you connect one"
+          }
+        }
+      }
+    },
     "没接电源时，降到 20% 和 10% 各说一次" : {
       "localizations" : {
         "en" : {
@@ -36475,6 +38259,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No Accessibility permission, so these keys can’t be caught"
+          }
+        }
+      }
+    },
+    "没有「辅助功能」授权，滑边缘没反应" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Accessibility permission, so edge swipes do nothing"
           }
         }
       }
@@ -36615,16 +38409,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No matching collections"
-          }
-        }
-      }
-    },
-    "没有匹配的文件" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No matching files"
           }
         }
       }
@@ -36835,6 +38619,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No translation services are on. Turn one on in Settings › Translate."
+          }
+        }
+      }
+    },
+    "没有在听的端口" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No listening ports"
           }
         }
       }
@@ -37261,6 +39055,16 @@
         }
       }
     },
+    "没有设" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "None"
+          }
+        }
+      }
+    },
     "没有识别到文字" : {
       "localizations" : {
         "en" : {
@@ -37417,6 +39221,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Couldn’t back up the current settings and data first (%@), so nothing was imported"
+          }
+        }
+      }
+    },
+    "没能全部压缩" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t compress everything"
+          }
+        }
+      }
+    },
+    "没能全部放回" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t put everything back"
           }
         }
       }
@@ -38233,6 +40057,16 @@
         }
       }
     },
+    "添加…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add…"
+          }
+        }
+      }
+    },
     "添加「%@」" : {
       "localizations" : {
         "en" : {
@@ -38289,6 +40123,16 @@
         }
       }
     },
+    "添加刘海岛" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add the Notch"
+          }
+        }
+      }
+    },
     "添加别名" : {
       "localizations" : {
         "en" : {
@@ -38305,6 +40149,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Add Name"
+          }
+        }
+      }
+    },
+    "添加后四指轻点触控板打开剪贴板历史；别的手势、四个角和四条边在这个插件的设置里选" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Once added, a four-finger tap opens Clipboard History; choose other gestures, the corners and the edges in this plugin’s settings"
           }
         }
       }
@@ -38345,6 +40199,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Once added, it works on its own: rest the pointer on an icon in the Dock"
+          }
+        }
+      }
+    },
+    "添加命令…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Command…"
           }
         }
       }
@@ -38409,6 +40273,16 @@
         }
       }
     },
+    "添加状态屏" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Status Screen"
+          }
+        }
+      }
+    },
     "添加翻译服务" : {
       "localizations" : {
         "en" : {
@@ -38455,6 +40329,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Clean Screen"
+          }
+        }
+      }
+    },
+    "清洁键盘" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clean Keyboard"
           }
         }
       }
@@ -38515,6 +40399,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Clear all history?"
+          }
+        }
+      }
+    },
+    "清空普通历史…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear History…"
           }
         }
       }
@@ -38639,6 +40533,16 @@
         }
       }
     },
+    "滑过一步时触控板震一下。轻柔：每一步轻轻一下；层次：每四步重一下；强劲：每一步都重重一下，触控板不支持时换成系统的触感。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The trackpad taps back for each step. Gentle: a light tap every step. Layered: a stronger tap every fourth step. Strong: a strong tap every step, falling back to the system’s feedback when the trackpad doesn’t support it."
+          }
+        }
+      }
+    },
     "滚动" : {
       "localizations" : {
         "en" : {
@@ -38749,22 +40653,22 @@
         }
       }
     },
+    "点「去授权」，在系统设置里打开开关后回到这里" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Click Grant Access, turn on the switch in System Settings, then come back here"
+          }
+        }
+      }
+    },
     "点「输入密码」再解压" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Click “Enter Password” to extract it"
-          }
-        }
-      }
-    },
-    "点一下就粘贴，不用双击" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "One click pastes, no double-click"
           }
         }
       }
@@ -38889,16 +40793,6 @@
         }
       }
     },
-    "点刘海叫出快捷动作和最近的提示" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Click the notch for quick actions and recent notices"
-          }
-        }
-      }
-    },
     "点刘海叫出快捷动作，录屏计时、提醒倒数、正在播放挂在刘海两边、点开是卡片" : {
       "localizations" : {
         "en" : {
@@ -38985,6 +40879,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "clicking a thumbnail may not switch to that window"
+          }
+        }
+      }
+    },
+    "点菜单栏图标就能用；快捷键到 设置 › 快捷键 里设" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use them from the menu bar icon; set shortcuts in Settings › Shortcuts"
           }
         }
       }
@@ -39155,12 +41059,12 @@
         }
       }
     },
-    "版本与更新内容" : {
+    "版本、芯片、系统、语言和开着的功能" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Version and what’s new"
+            "value" : "Version, chip, macOS, language and enabled features"
           }
         }
       }
@@ -39175,18 +41079,18 @@
         }
       }
     },
-    "版本：Kitty Tools %@（%@）\n系统：%@\n\n遇到了什么：\n\n怎么能重现：\n" : {
+    "版本：Kitty Tools %@（%@，%@）" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Version: Kitty Tools %1$@ (%2$@)\nSystem: %3$@\n\nWhat happened:\n\nSteps to reproduce:\n"
+            "value" : "Version: Kitty Tools %1$@ (%2$@, %3$@)"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "版本：Kitty Tools %1$@（%2$@）\n系统：%3$@\n\n遇到了什么：\n\n怎么能重现：\n"
+            "value" : "版本：Kitty Tools %1$@（%2$@，%3$@）"
           }
         }
       }
@@ -39468,6 +41372,16 @@
         }
       }
     },
+    "现在：「%@」开着，到点的提醒不出声" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Now: “%@” is on, due reminders are silent"
+          }
+        }
+      }
+    },
     "现在：「%@」开着，到点的提醒只挂在刘海上" : {
       "localizations" : {
         "en" : {
@@ -39494,6 +41408,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Now: “%@” is on, reminding as usual"
+          }
+        }
+      }
+    },
+    "现在：专注模式开着，到点的提醒不出声" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Now: a Focus is on, due reminders are silent"
           }
         }
       }
@@ -39644,6 +41568,16 @@
         }
       }
     },
+    "用 QuickTime Player 修剪" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trim in QuickTime Player"
+          }
+        }
+      }
+    },
     "用%@重新翻译" : {
       "localizations" : {
         "en" : {
@@ -39670,6 +41604,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Translates “Hello, world” from English to Chinese once."
+          }
+        }
+      }
+    },
+    "用一根手指在触控板最角上轻点。系统当成点按的那一下（开着「轻点来点按」，或者按了下去）不算。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap with one finger in the very corner of the trackpad. A tap the system treats as a click (with “Tap to click” on, or when you press down) doesn’t count."
           }
         }
       }
@@ -39774,12 +41718,42 @@
         }
       }
     },
-    "用得上的再添加；移除了，设置和数据也留着" : {
+    "用快捷键叫出什么，菜单栏上挂什么" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Add the ones you’ll use; removing one keeps its settings and data"
+            "value" : "What a shortcut brings up and what sits in the menu bar"
+          }
+        }
+      }
+    },
+    "用快捷键叫出快捷动作和最近的提示" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use a shortcut for quick actions and recent notices"
+          }
+        }
+      }
+    },
+    "用快捷键叫出快捷动作，提醒倒数、下一个日程挂在菜单栏上、点开是卡片" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quick actions from a shortcut; countdowns and events sit in the menu bar"
+          }
+        }
+      }
+    },
+    "用快捷键打开，添加后在它的设置页第一行设" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open it with a shortcut; after adding it, set one in the first row of its settings"
           }
         }
       }
@@ -39950,16 +41924,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Turns Bluetooth off when your Mac goes to sleep, so Bluetooth mice and keyboards can’t wake it in a bag, and a sleeping Mac won’t take over headphones connected to your phone. Bluetooth stays on with an external display connected; shutting down isn’t affected. After wake, Bluetooth keyboards, mice, and headphones take a few seconds to a minute to reconnect."
-          }
-        }
-      }
-    },
-    "电脑睡下去时关蓝牙，醒来再打开" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Turns Bluetooth off while your Mac sleeps"
           }
         }
       }
@@ -40497,12 +42461,12 @@
         }
       }
     },
-    "看视频、玩游戏时，刘海岛和它的提示都不出现。" : {
+    "看视频、玩游戏时提示不出现；到点的提醒照常出现。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "While you watch videos or play games, the Notch and its notices stay hidden."
+            "value" : "Notices stay hidden while you watch videos or play games. Reminders still appear when they’re due."
           }
         }
       }
@@ -40613,6 +42577,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bluetooth Sleep"
+          }
+        }
+      }
+    },
+    "睡眠关蓝牙：合上盖子时开关蓝牙" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bluetooth Sleep: turns Bluetooth off and on when you close the lid"
           }
         }
       }
@@ -40809,6 +42783,26 @@
         }
       }
     },
+    "磁盘快满了，系统清掉了编好的识字模型，正在重新准备，要等半分钟左右；腾出磁盘空间后就不用等" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your disk is almost full, so macOS cleared the text recognition model. Preparing it again takes about half a minute. Free up disk space to avoid the wait."
+          }
+        }
+      }
+    },
+    "磁盘映像，Mac 上双击就能打开" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disk image that opens with a double-click on a Mac"
+          }
+        }
+      }
+    },
     "磁盘空间不够了" : {
       "localizations" : {
         "en" : {
@@ -40819,12 +42813,12 @@
         }
       }
     },
-    "磁盘空间不够了（7z 还要先在启动盘上暂存一份）" : {
+    "磁盘空间不够了（7z、ISO 还要先在启动盘上暂存一份）" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Not enough disk space (7z also needs room for a temporary copy on the startup disk)"
+            "value" : "Not enough disk space (7z and ISO also need room for a temporary copy on the startup disk)"
           }
         }
       }
@@ -40875,16 +42869,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Leave the password field, or quit the app that’s using it"
-          }
-        }
-      }
-    },
-    "离开电脑时盖住所有屏幕，显示「马上回来」这类告示" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Covers every screen with a notice like “Be Right Back” while you’re away"
           }
         }
       }
@@ -41041,6 +43025,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Remove"
+          }
+        }
+      }
+    },
+    "移除后手势不再响应；设好的留着，再添加就回来" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Removing it stops the gestures. Your choices are kept and come back when you add it again"
           }
         }
       }
@@ -41324,6 +43318,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Clear History Now…"
+          }
+        }
+      }
+    },
+    "端口" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ports"
           }
         }
       }
@@ -41748,12 +43752,32 @@
         }
       }
     },
+    "系统" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "System"
+          }
+        }
+      }
+    },
     "系统 App 在前、其余按名字排" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "System apps first, the rest by name"
+          }
+        }
+      }
+    },
+    "系统也用三指的时候（触控板设置里「查询与数据检测器」选了三指轻点，或者在 辅助功能 › 指针控制 › 触控板选项 里打开了三指拖移），那几行下面会写出来；照样能设，只是系统也会响应。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When the system also uses three fingers (Look up & data detectors set to Tap with Three Fingers in Trackpad settings, or three finger drag turned on in Accessibility › Pointer Control › Trackpad Options), those rows say so. You can still set them, but the system responds too."
           }
         }
       }
@@ -41874,12 +43898,62 @@
         }
       }
     },
+    "系统截图：整个屏幕" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "System Screenshot: Entire Screen"
+          }
+        }
+      }
+    },
+    "系统截图：选区" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "System Screenshot: Selection"
+          }
+        }
+      }
+    },
     "系统提示" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "System Notices"
+          }
+        }
+      }
+    },
+    "系统服务" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "System Service"
+          }
+        }
+      }
+    },
+    "系统的三指拖移开着" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The system’s three finger drag is on"
+          }
+        }
+      }
+    },
+    "系统的三指轻点用来查询" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The system uses a three-finger tap for Look Up"
           }
         }
       }
@@ -42086,6 +44160,16 @@
         }
       }
     },
+    "系统设置里显示已经打开、这里却还是没授权，或者那一页的列表里没有 Kitty Tools：在那一页选中 Kitty Tools 点「−」删掉，再点「+」把它加回来、打开。屏幕录制改完要重新打开本 App。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If System Settings shows it as on but it still isn’t granted here, or Kitty Tools isn’t in that list: select Kitty Tools there and click “−” to remove it, then click “+” to add it back and turn it on. After changing Screen Recording, reopen this app."
+          }
+        }
+      }
+    },
     "系统词典" : {
       "localizations" : {
         "en" : {
@@ -42112,6 +44196,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "If macOS asked whether to allow controlling Finder, click Allow and try again"
+          }
+        }
+      }
+    },
+    "系统：%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "System: %@"
           }
         }
       }
@@ -42232,6 +44326,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Use the accent color for the bar"
+          }
+        }
+      }
+    },
+    "细调" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fine Steps"
+          }
+        }
+      }
+    },
+    "结束" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "End"
           }
         }
       }
@@ -42456,6 +44570,16 @@
         }
       }
     },
+    "编辑主界面…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit Home…"
+          }
+        }
+      }
+    },
     "编辑内容" : {
       "localizations" : {
         "en" : {
@@ -42492,6 +44616,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Edit the selected script (a bundled one is copied to My Scripts first)"
+          }
+        }
+      }
+    },
+    "缩小" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoom Out"
           }
         }
       }
@@ -42704,16 +44838,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Food & Drink"
-          }
-        }
-      }
-    },
-    "翻成什么语言、用哪些服务、怎么弹出来" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Which languages and services, and how translations appear"
           }
         }
       }
@@ -43498,6 +45622,16 @@
         }
       }
     },
+    "芯片：%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chip: %@"
+          }
+        }
+      }
+    },
     "英 /%@/" : {
       "comment" : "英式读音，后面是音标",
       "localizations" : {
@@ -43579,12 +45713,32 @@
         }
       }
     },
+    "菜单栏" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menu Bar"
+          }
+        }
+      }
+    },
     "菜单栏、主界面，或在启动器里打「awake 2小时」" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "From the menu bar, Home, or by typing “awake 2h” in the Launcher"
+          }
+        }
+      }
+    },
+    "菜单栏图标" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menu bar icon"
           }
         }
       }
@@ -43696,6 +45850,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mint"
+          }
+        }
+      }
+    },
+    "藏了 %lld 格" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld hidden"
           }
         }
       }
@@ -44050,6 +46214,26 @@
         }
       }
     },
+    "要翻译的文字会发到哔哩哔哩的服务器。官方没有公布这个接口的使用条款和隐私说明；默认的 35B-A3B 是官方标明的预览版，效果和能不能用都可能变化。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Text you translate is sent to Bilibili’s servers. Bilibili hasn’t published terms of use or a privacy policy for this service. The default 35B-A3B model is marked as a preview, so its quality and availability may change."
+          }
+        }
+      }
+    },
+    "要翻译的文字会发到智谱的服务器；开着复制即译时，复制的文字也会发过去。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Text you translate is sent to Zhipu’s servers. With Translate on Copy turned on, text you copy is sent too."
+          }
+        }
+      }
+    },
     "要翻译的文字和密钥会发到这些地址（共 %lld 个）：" : {
       "localizations" : {
         "en" : {
@@ -44098,6 +46282,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The video has no frames"
+          }
+        }
+      }
+    },
+    "角落" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corners"
           }
         }
       }
@@ -44182,12 +46376,12 @@
         }
       }
     },
-    "触发角" : {
+    "触感" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hot Corner"
+            "value" : "Haptics"
           }
         }
       }
@@ -44212,12 +46406,32 @@
         }
       }
     },
+    "触控板,手势,多指,三指,四指,五指,轻点,双击,长按,查询,三指拖移,妙控板,角落,左下角,右下角,左上角,右上角,边缘,边缘滑动,滑动,亮度,音量,触感" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trackpad,Gesture,Multi-finger,Three fingers,Four fingers,Five fingers,Tap,Double-tap,Hold,Look up,Three finger drag,Magic Trackpad,Corner,Bottom-left,Bottom-right,Top-left,Top-right,Edge,Edge swipe,Swipe,Brightness,Volume,Haptics"
+          }
+        }
+      }
+    },
     "触控板手势" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Trackpad gesture"
+          }
+        }
+      }
+    },
+    "触控板手势的识别改写自 Trackpad Edges（MIT 许可）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trackpad gesture recognition is adapted from Trackpad Edges (MIT License)"
           }
         }
       }
@@ -44292,16 +46506,6 @@
         }
       }
     },
-    "让鼠标滚轮滑着滚" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Makes the mouse wheel glide"
-          }
-        }
-      }
-    },
     "记下" : {
       "localizations" : {
         "en" : {
@@ -44338,6 +46542,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Write your first note and it will appear on the screen edge"
+          }
+        }
+      }
+    },
+    "记下选中的字" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Note Selected Text"
+          }
+        }
+      }
+    },
+    "记下选中的字要用" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Note Selected Text needs it"
           }
         }
       }
@@ -44402,6 +46626,16 @@
         }
       }
     },
+    "记成便签" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save as Note"
+          }
+        }
+      }
+    },
     "记成新便签" : {
       "localizations" : {
         "en" : {
@@ -44448,6 +46682,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Once set, exiting needs this passcode after holding for 2 seconds"
+          }
+        }
+      }
+    },
+    "设了手势才读触控板上的手指，只认没挪动的轻点和长按；设了角落时另看鼠标什么时候按下，碰上系统的点按就不做；设了边缘滑动时另看指针移动，只在滑着时把它留在原处；设了切换 App、快进快退时另记前台换到了哪个 App；有辅助功能授权时另看鼠标键，几根手指一起按下去的那一下算轻点、不再点到东西；一个都没设时什么都不读" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reads your fingers on the trackpad only while a gesture is set, and only acts on taps and holds that don’t move. With a corner set, it also watches when the mouse button goes down and skips taps the system turned into a click. With an edge swipe set, it also watches pointer movement and holds the pointer in place only while you slide. With Switch Apps or Seek set, it also notes which app comes to the front. With Accessibility access, it also watches the mouse button, so a press with several fingers counts as a tap and doesn’t click anything. Reads nothing when none is set"
+          }
+        }
+      }
+    },
+    "设了边缘滑动、发快捷键或系统动作时发按键，滑着时让指针停在原处" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sends keys when an edge swipe, a shortcut, or a system action is set, and keeps the pointer in place while you slide"
           }
         }
       }
@@ -44624,6 +46878,16 @@
         }
       }
     },
+    "访达右键：打开后，右键里才会出现那几项" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finder Menu: turn it on to see its items when you right-click"
+          }
+        }
+      }
+    },
     "访达工具栏上的「Kitty Tools」按钮在 iCloud 云盘、网盘的文件夹里要它，才知道你选中了什么" : {
       "localizations" : {
         "en" : {
@@ -44640,6 +46904,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Finder Extension"
+          }
+        }
+      }
+    },
+    "访达扩展没在运行：装了安全软件的话，多半是它在扩展第一次运行时拦下了。在安全软件的拦截记录或信任列表里放行「KittyToolsFinder」（位置可以拷贝），再点「去重新打开…」把 Kitty Tools 关掉、重新打开；没装的话直接关掉再打开一次。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Finder extension isn’t running. If you use security software, it most likely blocked the extension the first time it ran. Allow “KittyToolsFinder” in its blocked items or trusted list (you can copy its location), then click “Turn On Again…” to turn Kitty Tools off and back on. Without security software, just turn it off and on once."
           }
         }
       }
@@ -44680,16 +46954,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Recognized text goes on the clipboard, then the translation replaces it (Copy translations automatically is on)."
-          }
-        }
-      }
-    },
-    "识别出的原文放进剪贴板" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recognized text goes on the clipboard"
           }
         }
       }
@@ -44890,6 +47154,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Language,English,Chinese,Appearance,Light,Dark,Dark Mode,Theme,Auto,Accent Color,Color,Startup,Login,Open at Login,Permissions,Accessibility,Screen Recording,Microphone,Clipboard Access,Privacy,Menu Bar,Status Bar,Icon,Hide,Colorful,Monochrome,Squeeze,Bounce,Animation,Motion,Export,Import,Backup,Restore,Migrate,New Mac,Configuration,Features,Modules,Turn Off,Disable,Enable,Sync,iCloud,iCloud Drive,Multiple Macs,Another Mac,Data,Data Folder,Finder,Folder"
+          }
+        }
+      }
+    },
+    "语言：%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Language: %@"
           }
         }
       }
@@ -45222,6 +47496,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Volume Down"
+          }
+        }
+      }
+    },
+    "调度中心" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mission Control"
           }
         }
       }
@@ -45590,6 +47874,16 @@
         }
       }
     },
+    "转到了 %@，请直接填这个地址" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "it redirects to %@; enter that address instead"
+          }
+        }
+      }
+    },
     "转成 GIF" : {
       "localizations" : {
         "en" : {
@@ -45616,6 +47910,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Notch"
+          }
+        }
+      }
+    },
+    "轻柔" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gentle"
+          }
+        }
+      }
+    },
+    "轻点" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap"
           }
         }
       }
@@ -45748,16 +48062,6 @@
         }
       }
     },
-    "输入法、面板和使用记录" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Input source, panel, and usage history"
-          }
-        }
-      }
-    },
     "输入监听" : {
       "localizations" : {
         "en" : {
@@ -45814,6 +48118,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nothing is drawn on the edge; moving the pointer there still expands the tabs"
+          }
+        }
+      }
+    },
+    "边缘滑动" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edge Swipes"
           }
         }
       }
@@ -45894,6 +48208,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Back to %@"
+          }
+        }
+      }
+    },
+    "返回（Esc）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back (Esc)"
           }
         }
       }
@@ -46600,12 +48924,12 @@
         }
       }
     },
-    "这个包加了密码，这里只解得开 zip 的密码" : {
+    "这个包加了密码，这里只解得开 zip 和 dmg 的密码" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This archive is password-protected; only zip passwords are supported here"
+            "value" : "This archive is password-protected; only zip and dmg passwords are supported here"
           }
         }
       }
@@ -46956,12 +49280,12 @@
         }
       }
     },
-    "这些小工具都住在菜单栏里，用快捷键随叫随到。\n勾上要用的，以后在 设置 › 通用 › 功能 里随时改。" : {
+    "这些小工具都住在菜单栏里，用快捷键随叫随到" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "These little tools live in the menu bar, a shortcut away.\nCheck the ones you want; change them anytime in Settings › General › Features."
+            "value" : "These little tools live in the menu bar, a shortcut away"
           }
         }
       }
@@ -47026,16 +49350,6 @@
         }
       }
     },
-    "这台 Mac 上 Kitty Tools 的样子、启动和授权" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "How Kitty Tools looks, starts, and what it can access"
-          }
-        }
-      }
-    },
     "这台 Mac 上有的系统接口用不了：%@。" : {
       "localizations" : {
         "en" : {
@@ -47072,6 +49386,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Not available on this Mac (the system changed its trackpad interface). Use a shortcut or a hot corner instead."
+          }
+        }
+      }
+    },
+    "这台 Mac 上用不了：系统改了触控板的接口" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unavailable on this Mac: the trackpad interface changed"
           }
         }
       }
@@ -47496,6 +49820,16 @@
         }
       }
     },
+    "连按两下 ⌘C" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Press ⌘C Twice"
+          }
+        }
+      }
+    },
     "连按两下要「辅助功能」授权" : {
       "localizations" : {
         "en" : {
@@ -47606,6 +49940,16 @@
         }
       }
     },
+    "退出「%@」" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exit “%@”"
+          }
+        }
+      }
+    },
     "退出后重新打开即生效" : {
       "localizations" : {
         "en" : {
@@ -47672,6 +50016,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fit / actual size"
+          }
+        }
+      }
+    },
+    "选 JPG 文件能粘进聊天和文件夹" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "JPG File pastes into chats and folders"
           }
         }
       }
@@ -47828,6 +50182,16 @@
         }
       }
     },
+    "选中时原地展开预览" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expand selected item into a preview"
+          }
+        }
+      }
+    },
     "选中条目按 ⌘D 收藏；收藏不受保留天数影响" : {
       "localizations" : {
         "en" : {
@@ -47854,16 +50218,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The selected items no longer exist, or the desktop can’t be written to"
-          }
-        }
-      }
-    },
-    "选中的条目在原地展开预览" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The selected item expands into a preview"
           }
         }
       }
@@ -48316,6 +50670,26 @@
         }
       }
     },
+    "透明度 %lld%%" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opacity %lld%%"
+          }
+        }
+      }
+    },
+    "透明的地方铺白" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transparent areas turn white"
+          }
+        }
+      }
+    },
     "逐级退出，最后取消截图" : {
       "localizations" : {
         "en" : {
@@ -48352,6 +50726,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "General"
+          }
+        }
+      }
+    },
+    "遇到了什么：\n\n怎么能重现：\n" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What happened:\n\nSteps to reproduce:\n"
           }
         }
       }
@@ -48554,6 +50938,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kitty Tools switches to the new language after it relaunches."
+          }
+        }
+      }
+    },
+    "重新打开本 App" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Relaunch"
           }
         }
       }
@@ -48891,6 +51285,16 @@
         }
       }
     },
+    "长宽各减半" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Half the width and height"
+          }
+        }
+      }
+    },
     "长截图" : {
       "localizations" : {
         "en" : {
@@ -48941,12 +51345,38 @@
         }
       }
     },
+    "长按" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hold"
+          }
+        }
+      }
+    },
     "闪电" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lightning"
+          }
+        }
+      }
+    },
+    "闪退：%@，版本 %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crash: %1$@, version %2$@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "闪退：%1$@，版本 %2$@"
           }
         }
       }
@@ -48977,6 +51407,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Extra instructions"
+          }
+        }
+      }
+    },
+    "除了系统翻译，原文都要联网发给所选的服务。拖动调整顺序，结果按这个顺序显示；排在最前、翻译成功的那个服务的结果写入历史、用于自动复制和收藏。点一行进入设置。删掉的内置服务可以从「+」加回来，密钥还在。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Except for System Translation, the source text is sent over the internet to the selected services. Drag to reorder; results appear in this order. The first service that translates successfully is used for history, auto-copy, and favorites. Click a row to open its settings. Removed built-in services can be added back with “+”, and their keys are kept."
           }
         }
       }
@@ -49211,6 +51651,16 @@
         }
       }
     },
+    "静音 / 取消静音" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mute / Unmute"
+          }
+        }
+      }
+    },
     "靛" : {
       "localizations" : {
         "en" : {
@@ -49241,16 +51691,6 @@
         }
       }
     },
-    "面板从小一点弹到原尺寸" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Panels spring open from slightly smaller"
-          }
-        }
-      }
-    },
     "面板位置" : {
       "localizations" : {
         "en" : {
@@ -49277,16 +51717,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "After panels have been closed for 2 minutes, this frees the memory used by the text recognition model, and the next Capture Text has to load it again. When it’s off, the model stays loaded, and it’s loaded in the background at launch if Screenshot or Translate is on, so the first Capture Text is a little faster."
-          }
-        }
-      }
-    },
-    "面板的样子和图片里的字" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "How the panel looks, and text in images"
           }
         }
       }
@@ -49478,16 +51908,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Microphone"
-          }
-        }
-      }
-    },
-    "麦克风、文件夹这类授权等用到时再问；以后都在 设置 › 通用 › 权限 里" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Permissions like the microphone and folders are asked for when needed; all are in Settings › General › Permissions"
           }
         }
       }
@@ -49698,6 +52118,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reverse the mouse on its own (Magic Mouse too); the trackpad stays the same"
+          }
+        }
+      }
+    },
+    "鼠标和触控板也拦" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Block mouse and trackpad too"
           }
         }
       }

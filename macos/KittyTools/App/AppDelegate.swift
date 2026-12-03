@@ -42,11 +42,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
   var quitsAfterRecording = false
   /// 退出时在等装后台下好的新版本（replyQuit）：装完、到点两条路只回一次话
   var quitReplyPending = false
-  /// 上次按功能开关（Feature）起停过的样子和那时复制即译开没开（剪贴板的轮询看它）：applyFeatures 只对变了的做事；
+  /// 上次按功能开关（Feature）起停过的样子和那时复制即译 / 连按两下 ⌘C 开没开（剪贴板的轮询看它）：applyFeatures 只对变了的做事；
   /// nil = 还没起过（启动时）
   var appliedFeatures: Set<Feature>?
-  var appliedCopyToTranslate = false
+  var appliedCopyModes = (every: false, twice: false)
   var ocrMarkerWatcher: OCRPreparationMarkerWatcher?
+  /// 锁屏时清空剪贴板、落下便签、到点备份（startup 里建；要存着，放掉就不听了）
+  var lockObserver: DistributedObserver?
   /// 上一次应用的「截完图放哪」：换了就重新起停晾衣绳（2026-10-27 用户手测）
   var appliedPlacement: Prefs.ShotPlacement?
   /// 屏幕边缘的便签起过没有：便签开着才起（start 会把固定着的浮动便签放回屏幕上），启动时关着的打开时再起
@@ -140,6 +142,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
   /// 平滑滚动（插件，SmoothScroll/）：起停跟着插件添没添加和辅助功能授权（apply），滚动那条线程由它管
   private(set) lazy var smoothScroll = SmoothScroll()
   lazy var keyRemapping = KeyRemapping(rulesKey: Prefs.keyRemappingRules)
+  /// 触控板手势（插件，TrackpadGestures/）：订不订触控板跟着插件添没添加、绑了什么（apply），做的那一下是 performGesture
+  private(set) lazy var trackpadGestures = TrackpadGestures()
   /// 片段展开（剪贴板的一项，2026-11-22）：起停在 apply（启动、偏好变了、剪贴板条目变了）
   private(set) lazy var snippetExpander = SnippetExpander(store: clipboardStore)
   /// 应用内更新（读本仓库的 GitHub release）
@@ -183,6 +187,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     screen.onExit = { [unowned self] in
       if Feature.reminders.isOn { reminders.recheck() }
       mediaKeys.resume()
+      statusItem?.statusScreenExit = nil
+    }
+    // 菜单栏图标右下角挂状态屏的角标，悬停写怎么退出（不遮屏时屏幕上看得到它；issue #60 B5）
+    screen.onEnter = { [unowned self] in
+      statusItem?.statusScreenExit = StatusScreen.exitWording(
+        passcode: statusScreen.passcode != nil)
     }
     return screen
   }()
@@ -304,12 +314,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
       content: AnyView(HomeView(model: model).environment(updater)))
     // ⌘, 设置、⌘Q 退出（主界面不激活本 App，主菜单收不到）
     panel.keyEquivalentHandler = { [unowned model] event in
+      // 端口那一页的 ⌘⌫（结束选中的那个进程，同点「结束」：第一下上膛）
+      if model.detail != nil,
+        HomeDetail.key(code: Int(event.keyCode), modifiers: event.modifierFlags) == .end
+      {
+        model.handleDetail(.end)
+        return true
+      }
       guard let extra = Home.command(code: event.typedKeyCode, modifiers: event.modifierFlags)
       else { return false }
       model.run(extra)
       return true
     }
-    panel.onHide = { [unowned self] in
+    panel.onHide = { [unowned self, unowned model] in
+      // 展开着端口 / IP 那一页时收起：停掉刷新，下次打开回到格子
+      model.closeDetail()
       statusItem?.homeDidClose()
       idleReclaim.schedule()
     }
@@ -319,6 +338,35 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     // 直接推进到「功能」那一页（第五轮体检 U12，原来停在通用页顶上、还要再点「功能 ›」）
     model.openFeatures = { [unowned self] in
       showSettings(page: .general, path: [FeaturesPage.route])
+    }
+    // 格子右键「从主界面隐藏」（issue #60 A1）：写偏好、当场重排（面板开着，高度带动画）
+    model.hideTile = { [unowned self] id in
+      if Home.pinnedCommands().contains(id) {
+        // 放进来的命令：拿掉（再放要从启动器 ⌘K 或设置里放）
+        Home.setPinned(id, false)
+      } else {
+        let layout = Home.Layout.stored()
+        UserDefaults.standard.set(
+          Home.Layout.text(hidden: layout.hiding(id, true)), forKey: Prefs.homeHidden)
+      }
+      refreshHome(appearing: false)
+    }
+    // 端口那一页（issue #60 第 4 批）：读端口占用、结束进程（程序坞里的 App 正常退出 / 强制退出，别的发信号）、换页时面板跟着变高
+    model.loadPorts = { await Processes.portSnapshot() }
+    model.endProcess = { [unowned self] entry, force in
+      if let app = entry.app {
+        SystemControl.perform(force ? .forceQuit(app.path) : .quit(app.path), island: island)
+      } else {
+        SystemControl.perform(
+          .signal(pid: entry.pid, name: entry.name, force: force), island: island)
+      }
+    }
+    model.resized = { [unowned panel, unowned model] in
+      panel.setContentHeight(model.size.height, animated: true)
+    }
+    model.editLayout = { [unowned self, unowned panel] in
+      panel.hide()
+      showSettings(page: .general, path: [SettingsSubpage.generalMenuBar.route])
     }
     // 打字转到启动器（X12）：启动器这个功能关着就响一声。按键原样交给启动器输入框的字段编辑器（经输入法：开着拼音时
     // 这一下进组字，第一个字母不拆出去，同 issue #30）；框里原有的字先全选、被这一下替换。输入框没拿到焦点时
@@ -338,6 +386,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
       switch target {
       case .action(let action): run(action)
       case .extra(let extra): run(extra)
+      // 放进来的启动器命令（issue #60 第 3 批）：同按它的快捷键——不用输东西的直接做，要参数 / 出列表的打开启动器填好关键词
+      case .command(let id): launcherModel.runHotKey(id)
       }
     }
     builtHomePanel = panel
@@ -644,6 +694,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
       Reminder.save(list)
     }
     model.openReminder = { [unowned self] in openReminder($0) }
+    model.openNewReminder = { [unowned self] in openNewReminder($0) }
     model.offerPlugin = { [unowned self] in showPlugin($0) }
     model.keepAwakeStatus = { [unowned self] in
       keepAwake.sessionEnd == nil ? nil : keepAwake.status()
@@ -789,6 +840,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
     // ⌘, 和底栏齿轮直达 设置 › 剪贴板（同翻译浮窗直达 设置 › 翻译）
     model.openSettings = { [unowned self] in showSettings(.clipboardPasteOnClick) }
+    model.openSetting = { [unowned self] in showSettings($0) }
     model.openQuickLook = { [unowned self] in showQuickLook() }
     // 图片条目「钉到屏幕」（体检 D1）：和截图的钉图同一块板
     model.pinImage = { [unowned self] in pins.pin($0, frame: $1) }
@@ -881,6 +933,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
       panel.makeFirstResponder(panel.initialFirstResponder)
     }
     coordinator.isPanelKey = { [unowned panel] in panel.isKeyWindow }
+    // 原文那一排、历史 ⌘K 的「记成便签」（产品体检 C7）：记原文
+    coordinator.recordNote = { [unowned self] in recordAsNote($0) }
+    coordinator.historyList.recordNote = { [unowned self] in recordAsNote($0) }
     panel.onHide = { [unowned self, unowned panel] in
       // 收起即作废进行中的请求（省额度）、停下朗读（体检 B23）；把 key 还给之前处于 key 的浮层（剪贴板面板 / 启动器）。
       // 已有别的窗口成了 key（因失焦而收起）就不抢
@@ -970,14 +1025,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
               backupFolder: Backup.folder(in: dataDirectory),
               snapshot: { [unowned self] in try snapshotBeforeImport() },
               backupNow: { [unowned self] in await backupSettingsIfDue() }),
-            sync: noteSyncer
+            sync: noteSyncer, scripts: scriptLibrary
           )
           .environment(island))
-      case .island: AnyView(IslandTab(mediaKeys: mediaKeys))
+      // 没有刘海屏时第一组是「打开刘海岛」的录制框（产品体检 A4）
+      case .island: AnyView(IslandTab(mediaKeys: mediaKeys).environment(hotKeys))
       case .plugins: AnyView(PluginsPage())
       case .clipboard:
         AnyView(
-          ClipboardTab(store: clipboardStore, expander: snippetExpander).environment(island))
+          ClipboardTab(
+            store: clipboardStore, expander: snippetExpander,
+            editSnippet: { [unowned self] in editSnippet($0) }
+          )
+          .environment(island))
       case .launcher:
         AnyView(
           LauncherTab(scripts: scriptLibrary) { [unowned self] in
@@ -1003,7 +1063,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             pinchAvailable: { [unowned self] in launchpad.pinchAvailable },
             systemPinchOn: { [unowned self] in launchpad.systemPinchIsOn },
             openTrackpadSettings: { [unowned self] in openTrackpadSettings() },
-            copyPinchCommand: { [unowned self] in launchpad.copyPinchCommand() }))
+            copyPinchCommand: { [unowned self] in launchpad.copyPinchCommand() }
+          )
+          // 第一组「快捷键」的录制框（产品体检 A4）
+          .environment(hotKeys))
       case .screenshot:
         AnyView(
           ScreenshotTab(shots: shotHistory, openHistory: { [unowned self] in showShotHistory() }))
@@ -1018,13 +1081,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
       case .statusScreen: AnyView(StatusScreenTab())
       case .reminders: AnyView(RemindersTab())
       case .dockPreview: AnyView(DockPreviewTab())
-      case .finderMenu: AnyView(FinderMenuTab())
+      case .finderMenu:
+        AnyView(FinderMenuTab(keysFailed: { [unowned self] in finderKeys.hasFailed }))
       case .keepAwake: AnyView(KeepAwakeTab(keepAwake: keepAwake))
       case .bluetoothSnooze:
         AnyView(BluetoothSnoozeTab { [unowned self] in bluetoothSnooze.requestAccess() })
       case .smoothScroll: AnyView(SmoothScrollTab(smoothScroll: smoothScroll))
       case .appShortcuts: AnyView(AppShortcutsTab())
       case .keyRemapping: AnyView(KeyRemappingTab(remapping: keyRemapping))
+      case .trackpadGestures:
+        AnyView(
+          TrackpadGesturesTab(library: scriptLibrary, gestures: trackpadGestures) {
+            [unowned self] in
+            openTrackpadSettings()
+          })
       case .translate:
         AnyView(
           TranslateTab(services: serviceStore, history: historyStore, speaker: speaker)
@@ -1045,8 +1115,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
       AnyView(pages($0).environment(island))
     } onboarding: { [unowned self] in
       AnyView(
-        OnboardingView(center: hotKeys, firstRun: firstInstall, screen: onboardingStart) {
-          [unowned self] screen in
+        OnboardingView(
+          center: hotKeys, firstRun: firstInstall, screen: onboardingStart,
+          // 蓝牙没问过时要先弹系统框（系统设置里还没有本 App 那一项），框由这个实例弹（同 设置 › 睡眠关蓝牙）
+          grant: { [unowned self] kind in
+            if kind == .bluetooth {
+              bluetoothSnooze.requestAccess()
+            } else {
+              Permissions.grant(kind)
+            }
+          }
+        ) { [unowned self] screen in
           // 首次安装：记做到了第几屏（引导只往前翻），没走完就退出、下次接着开（E1）
           if firstInstall {
             UserDefaults.standard.set(screen.rawValue, forKey: Prefs.onboardingScreen)
@@ -1214,6 +1293,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             await shotHistory.record(file: output.file, poster: output.poster, kind: job.kind)
           }
         }
+      }
+    }
+    // 共享…（产品体检 C5）：给拖出去的那一份（截图按设置的格式现做，录制的给克隆），面板在点的地方出来
+    actions.share = { [unowned self] item in
+      let point = NSEvent.mouseLocation
+      Task {
+        if item.filePath != nil, !ShotHistory.fileExists(item) { return missingShotFile() }
+        guard let url = await shotHistory.dragFile(for: item) else { return missingShot() }
+        SharePicker.show([url], at: point)
       }
     }
     actions.forget = { [unowned self] item in showShotHistory(deleting: item) }
