@@ -1,5 +1,6 @@
-// 翻译服务配置：列表里只有加进来的服务（体检 B21）——12 个内置服务（智谱、百度、有道、有道网页版、Google、DeepL、微软、火山、腾讯，
-// 2026-11-05 加了不用 key 的系统翻译（macOS 26 起）和有道词典（只查单词），2026-11-27 加了公开免费的哔哩哔哩 Index）
+// 翻译服务配置：列表里只有加进来的服务（体检 B21）——12 个内置服务（智谱、百度、有道、有道网页版、Google、DeepL、微软、
+// 火山、腾讯，2026-11-05 加了不用 key 的系统翻译（macOS 26 起）和有道词典（只查单词），
+// 2026-11-27 加了公开免费的哔哩哔哩 Index）
 // 可删、在设置「+」里加回来，外加用户自建的 AI 实例（OpenAI 兼容 / Azure / Anthropic，「+」里有厂商预设，D15）。
 // 从没存过列表时默认只有智谱（启用）。列表顺序即结果卡片顺序。
 // 非密钥配置以 JSON 存 UserDefaults，密钥存钥匙串（账户名 "<服务 id>.<字段>"，字段名已定，改名会读不到已存的密钥）。
@@ -19,7 +20,9 @@ nonisolated struct TranslateService: Codable, Identifiable, Hashable, Sendable {
 
     /// 不花钱、不用自己申请 key 就能用的（2026-11-15）：智谱内置的免费模型、微软的 Edge 接口（没填 Key 时）、系统翻译、
     /// 有道词典、有道网页版、哔哩哔哩 Index（公开的免费接口）。设置「+」菜单里排最前、服务行标「免费」
-    var isFree: Bool { [.zhipu, .microsoft, .apple, .youdaoDict, .youdaoWeb, .bilibili].contains(self) }
+    var isFree: Bool {
+      [.zhipu, .microsoft, .apple, .youdaoDict, .youdaoWeb, .bilibili].contains(self)
+    }
 
     /// 默认名（显示用，跟界面语言）。存进 name 的是 defaultName（中文原文）
     var nameResource: LocalizedStringResource {
