@@ -232,9 +232,9 @@ nonisolated enum ScreenshotOverlay {
       run.removeAll(keepingCapacity: true)
     }
     for line in cleaned {
-      // 纯符号行（`→`、`———`）自己成一段：不翻、不擦，render 的 kept 才能按它的框保护像素。
+      // 没有字母的行（`→`、`———`、单独一行的 `42`）自己成一段：不翻、不擦，render 的 kept 才能按它的框保护像素。
       // 不能让它跟着下面的正文进 OCR.groups（同色、同高、间距不够时会被接成一段，符号跟着去字被擦掉）
-      guard hasTranslatableContent(line.text) else {
+      guard hasLetters(line.text) else {
         flush()
         if var symbol = segments(of: [line], imageSize: size).first {
           symbol = measure(symbol, in: original)
@@ -485,6 +485,11 @@ nonisolated enum ScreenshotOverlay {
     text.unicodeScalars.contains {
       CharacterSet.letters.contains($0) || CharacterSet.decimalDigits.contains($0)
     }
+  }
+
+  /// 行里有没有字母（汉字、拉丁字母都算）：纯符号、纯数字的行不送翻译，分段时单独成段、原样保住
+  private static func hasLetters(_ text: String) -> Bool {
+    text.unicodeScalars.contains { CharacterSet.letters.contains($0) }
   }
 
   // MARK: 排版

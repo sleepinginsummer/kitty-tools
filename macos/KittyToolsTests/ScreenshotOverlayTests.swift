@@ -907,6 +907,40 @@ struct ScreenshotOverlayTests {
       #expect(pixels(x, y) == (26, 26, 26), "(\(x), \(y)) 是 \(pixels(x, y))")
     }
   }
+
+  /// 纯数字行紧挨正文时同样不能并进正文段：翻译本来就不送纯数字段，分段时要单独成段、原样保住
+  @Test func numberLineBesideParagraphKeepsItsPixels() async throws {
+    let size = CGSize(width: 400, height: 160)
+    let space = try #require(CGColorSpace(name: CGColorSpace.sRGB))
+    let context = try #require(
+      CGContext(
+        data: nil, width: 400, height: 160, bitsPerComponent: 8, bytesPerRow: 0, space: space,
+        bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+    context.setFillColor(CGColor(srgbRed: 1, green: 1, blue: 1, alpha: 1))
+    context.fill(CGRect(x: 0, y: 0, width: 400, height: 160))
+    context.setFillColor(CGColor(srgbRed: 0.1, green: 0.1, blue: 0.1, alpha: 1))
+    // 数字：一条黑条代表 `42`，和正文左对齐、同高、相隔 10 像素
+    context.fill(CGRect(x: 38, y: 92, width: 22, height: 10))
+    // 正文：一条黑条代表一行字
+    context.fill(CGRect(x: 36, y: 54, width: 180, height: 20))
+    let image = try #require(context.makeImage())
+    func box(_ x: CGFloat, _ y: CGFloat, _ width: CGFloat, _ height: CGFloat) -> CGRect {
+      CGRect(
+        x: x / size.width, y: y / size.height, width: width / size.width,
+        height: height / size.height)
+    }
+    let number = OCR.Line(text: "42", box: box(36, 84, 28, 20))
+    let body = OCR.Line(text: "Open settings", box: box(36, 54, 180, 20))
+    let segments = await ScreenshotOverlay.prepareSegments(of: [number, body], in: image)
+    #expect(segments.map(\.text) == ["42", "Open settings"])
+    let outcome = await ScreenshotOverlay.render(
+      image, segments: segments, translations: ["", "Opened"])
+    let composed = try #require(outcome.image)
+    let pixels = try Self.pixels(composed)
+    for (x, y) in [(40, 96), (50, 96), (58, 96)] {
+      #expect(pixels(x, y) == (26, 26, 26), "(\(x), \(y)) 是 \(pixels(x, y))")
+    }
+  }
 }
 
 /// 单测用的可重放随机数（SplitMix64）：同一个种子每次出同样的版面
