@@ -142,10 +142,7 @@ extension AppDelegate {
     var unresolved = pending
     if pending.count > 1 {
       // 每批最多 6 段、1500 字节；批和逐段补加在一起，同时最多 3 个请求（第二轮 G1）
-      let chunkSize = 6
-      let chunks = stride(from: 0, to: pending.count, by: chunkSize).map {
-        Array(pending[$0..<min($0 + chunkSize, pending.count)])
-      }
+      let chunks = Self.overlayChunks(pending, texts: segments.map(\.text))
       // 要翻好几轮（批数多过同时请求的数）才出进度岛：一轮就翻完的不弹，免得一闪而过
       let showsProgress = chunks.count > Self.overlayConcurrency
       if showsProgress {
@@ -211,6 +208,32 @@ extension AppDelegate {
   private static let overlayConcurrency = 3
   /// 一批原文最多多少字节（照智谱 max_tokens 1024 留：中文译文大约原文一半的 token）
   nonisolated private static let batchBytes = 1500
+
+  /// 一批最多几段
+  nonisolated private static let batchSegments = 6
+
+  /// 把要翻的段按原顺序分批（下标）：每批不超过 batchSegments 段 / batchBytes 字节（含段间的换行）。
+  /// 只按段数分组的话，六个长段会整组超过字节上限、退回逐段请求；按字节装能保住合批。
+  nonisolated static func overlayChunks(_ indices: [Int], texts: [String]) -> [[Int]] {
+    var chunks: [[Int]] = []
+    var batch: [Int] = []
+    var bytes = 0
+    for index in indices {
+      let size = index < texts.count ? texts[index].utf8.count : 0
+      let separator = batch.isEmpty ? 0 : 1
+      if !batch.isEmpty,
+        batch.count >= batchSegments || bytes + separator + size > batchBytes
+      {
+        chunks.append(batch)
+        batch = []
+        bytes = 0
+      }
+      bytes += (batch.isEmpty ? 0 : 1) + size
+      batch.append(index)
+    }
+    if !batch.isEmpty { chunks.append(batch) }
+    return chunks
+  }
 
   /// 最多 limit 个一起跑、一个完成补下一个，结果按下标放回（第二轮 G1）；任何一个抛错就整个抛（其余的取消）。
   /// finished(完成了几个) 每完成一个调一次（在调用方这边，可以直接动界面）。纯调度，配单测

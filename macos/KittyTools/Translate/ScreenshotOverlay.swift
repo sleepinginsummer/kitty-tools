@@ -232,6 +232,24 @@ nonisolated enum ScreenshotOverlay {
       run.removeAll(keepingCapacity: true)
     }
     for line in cleaned {
+      // 纯符号行（`→`、`———`）自己成一段：不翻、不擦，render 的 kept 才能按它的框保护像素。
+      // 不能让它跟着下面的正文进 OCR.groups（同色、同高、间距不够时会被接成一段，符号跟着去字被擦掉）
+      guard hasTranslatableContent(line.text) else {
+        flush()
+        if var symbol = segments(of: [line], imageSize: size).first {
+          symbol = measure(symbol, in: original)
+          symbol.isAnalyzed = true
+          result.append(symbol)
+        }
+        previousBox = nil
+        previousHeight = 0
+        previousInkHeight = nil
+        previousContainer = nil
+        previousInk = nil
+        previousBackground = nil
+        previousHasIcon = false
+        continue
+      }
       guard let single = segments(of: [line], imageSize: size).first else { continue }
       let background = original.background(of: single.box, erasing: single.box)
       let container = detector.container(

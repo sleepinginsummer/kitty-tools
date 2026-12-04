@@ -726,6 +726,19 @@ struct ScreenshotOverlayTests {
     }
   }
 
+  /// 合批按字节装：六段各 300 字节要拆成 4 + 2 两批，不能整组超过 1500 字节后退回六次逐段请求
+  @Test func overlayChunksSplitByBytesAndKeepOrder() {
+    let long = (0..<6).map { _ in String(repeating: "a", count: 300) }
+    #expect(
+      AppDelegate.overlayChunks(Array(0..<6), texts: long) == [[0, 1, 2, 3], [4, 5]])
+    // 六段各 100 字节：一批装得下，仍受 6 段上限
+    let short = (0..<6).map { _ in String(repeating: "b", count: 100) }
+    #expect(AppDelegate.overlayChunks(Array(0..<6), texts: short) == [Array(0..<6)])
+    // 八段各 10 字节：按段数拆成 6 + 2
+    let many = (0..<8).map { _ in "c" }
+    #expect(AppDelegate.overlayChunks(Array(0..<8), texts: many) == [Array(0..<6), [6, 7]])
+  }
+
   // MARK: 不变式（2026-11-08 独立复查：按方向筛障碍会漏掉跨过本段边的，随机版面里两段译文叠过 14 次）
 
   /// 排出来的每段：译文占的地方在图里、互不相交、不碰别的段的原文；每段不是画了就是进了卡片
@@ -851,6 +864,46 @@ struct ScreenshotOverlayTests {
     let composed = try #require(outcome.image)
     let pixels = try Self.pixels(composed)
     for (x, y) in [(232, 62), (250, 63), (268, 64), (250, 70)] {
+      #expect(pixels(x, y) == (26, 26, 26), "(\(x), \(y)) 是 \(pixels(x, y))")
+    }
+  }
+
+  /// 纯符号行紧挨正文时不能并进正文段：`prepareSegments` 要把它单独成段，`render` 的 kept 才能保住它的像素。
+  /// 直接传分好的段测不到这条路径；这里从 `prepareSegments` 走到 `render`。
+  @Test func symbolLineBesideParagraphKeepsItsPixels() async throws {
+    let size = CGSize(width: 400, height: 120)
+    let space = try #require(CGColorSpace(name: CGColorSpace.sRGB))
+    let context = try #require(
+      CGContext(
+        data: nil, width: 400, height: 120, bitsPerComponent: 8, bytesPerRow: 0, space: space,
+        bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+    context.setFillColor(CGColor(srgbRed: 1, green: 1, blue: 1, alpha: 1))
+    context.fill(CGRect(x: 0, y: 0, width: 400, height: 120))
+    context.setFillColor(CGColor(srgbRed: 0.1, green: 0.1, blue: 0.1, alpha: 1))
+    // 箭头：一条横线 + 一个三角，占 20 像素高的一行
+    context.fill(CGRect(x: 38, y: 93, width: 18, height: 2))
+    context.move(to: CGPoint(x: 56, y: 98))
+    context.addLine(to: CGPoint(x: 62, y: 94))
+    context.addLine(to: CGPoint(x: 56, y: 90))
+    context.closePath()
+    context.fillPath()
+    // 正文：一条黑条代表一行字，和箭头左对齐、同高、相隔 10 像素
+    context.fill(CGRect(x: 36, y: 54, width: 180, height: 20))
+    let image = try #require(context.makeImage())
+    func box(_ x: CGFloat, _ y: CGFloat, _ width: CGFloat, _ height: CGFloat) -> CGRect {
+      CGRect(
+        x: x / size.width, y: y / size.height, width: width / size.width,
+        height: height / size.height)
+    }
+    let arrow = OCR.Line(text: "→", box: box(36, 84, 28, 20))
+    let body = OCR.Line(text: "Open settings", box: box(36, 54, 180, 20))
+    let segments = await ScreenshotOverlay.prepareSegments(of: [arrow, body], in: image)
+    #expect(segments.map(\.text) == ["→", "Open settings"])
+    let outcome = await ScreenshotOverlay.render(
+      image, segments: segments, translations: ["", "Opened"])
+    let composed = try #require(outcome.image)
+    let pixels = try Self.pixels(composed)
+    for (x, y) in [(40, 94), (50, 94), (58, 94)] {
       #expect(pixels(x, y) == (26, 26, 26), "(\(x), \(y)) 是 \(pixels(x, y))")
     }
   }
