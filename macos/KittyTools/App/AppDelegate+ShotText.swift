@@ -33,10 +33,11 @@ extension AppDelegate {
       guard composed.image != nil || !composed.leftovers.isEmpty else {
         return .init(message: String(localized: "合成失败"))
       }
-      // 卡片的「拷贝译文」拷全部段（纯符号段原样占位，不算）
-      composed.translation = zip(segments, translations)
-        .filter { ScreenshotOverlay.hasTranslatableContent($0.0.text) }
-        .map { $0.1.trimmingCharacters(in: .whitespacesAndNewlines) }
+      // 卡片的「拷贝译文」只拷翻了的段（纯符号、本来就是目标语言的段没翻，不算）
+      composed.translation =
+        translations
+        .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+        .filter { !$0.isEmpty }
         .joined(separator: "\n\n")
       return composed
     } catch {
@@ -126,7 +127,7 @@ extension AppDelegate {
       let joined = indices.map {
         segments[$0].text.replacingOccurrences(of: "\n", with: " ")
       }.joined(separator: "\n")
-      guard joined.utf8.count <= 4096,
+      guard joined.utf8.count <= Self.batchBytes,
         let batch = try? await Self.translateSegment(
           TranslateRequest(text: joined, from: fixedSource, to: targetLang), services: services)
       else { return nil }
@@ -140,20 +141,26 @@ extension AppDelegate {
     var used: TranslateService?
     var unresolved = pending
     if pending.count > 1 {
-      island.show(
-        Self.overlayTitle, detail: "共 \(pending.count) 段", tone: .progress,
-        symbol: "translate")
-      defer { island.dismiss(ifShowing: Self.overlayTitle) }
-      // 适当并发分批（每批最多 6 段，最多 4 批同时发出）：
-      // 既避免单批 20+ 段偶发拆行把整批带崩，又把 1 次长等待变成多路并行 1 个 RTT（~150ms），
-      // 就算其中某一小批行数不对齐，也只需对那几段兜底。
+      // 每批最多 6 段、1500 字节；批和逐段补加在一起，同时最多 3 个请求（第二轮 G1）
       let chunkSize = 6
       let chunks = stride(from: 0, to: pending.count, by: chunkSize).map {
         Array(pending[$0..<min($0 + chunkSize, pending.count)])
       }
-      let batchConcurrency = min(4, chunks.count)
+      // 要翻好几轮（批数多过同时请求的数）才出进度岛：一轮就翻完的不弹，免得一闪而过
+      let showsProgress = chunks.count > Self.overlayConcurrency
+      if showsProgress {
+        island.show(
+          Self.overlayTitle, detail: "0/\(chunks.count)", tone: .progress,
+          symbol: "translate")
+      }
+      defer { if showsProgress { island.dismiss(ifShowing: Self.overlayTitle) } }
       let chunkResults = try await Self.inParallel(
-        chunks.count, limit: batchConcurrency,
+        chunks.count, limit: Self.overlayConcurrency,
+        finished: { [island] done in
+          if showsProgress {
+            island.progress(Self.overlayTitle, detail: "\(done)/\(chunks.count)")
+          }
+        },
         work: { ci in await tryBatch(chunks[ci]) })
       var remaining: [Int] = []
       for (chunk, res) in zip(chunks, chunkResults) {
@@ -179,7 +186,7 @@ extension AppDelegate {
       }
       defer { if showsProgress { island.dismiss(ifShowing: Self.overlayTitle) } }
       let outputs = try await Self.inParallel(
-        requests.count, limit: max(Self.overlayConcurrency, 5),
+        requests.count, limit: Self.overlayConcurrency,
         finished: { [island] done in
           if showsProgress {
             island.progress(Self.overlayTitle, detail: "\(done)/\(requests.count)")
@@ -202,6 +209,8 @@ extension AppDelegate {
 
   /// 截图翻译盖回时同时最多请求几段（第二轮 G1）
   private static let overlayConcurrency = 3
+  /// 一批原文最多多少字节（照智谱 max_tokens 1024 留：中文译文大约原文一半的 token）
+  nonisolated private static let batchBytes = 1500
 
   /// 最多 limit 个一起跑、一个完成补下一个，结果按下标放回（第二轮 G1）；任何一个抛错就整个抛（其余的取消）。
   /// finished(完成了几个) 每完成一个调一次（在调用方这边，可以直接动界面）。纯调度，配单测

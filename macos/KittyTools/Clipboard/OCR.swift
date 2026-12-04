@@ -375,15 +375,12 @@ nonisolated enum OCR {
       let overlap = min(last.box.maxY, line.box.maxY) - max(last.box.minY, line.box.minY)
       let sameRow = overlap >= 0.5 * min(last.box.height, line.box.height)
       let height = max(last.box.height, line.box.height) * imageSize.height
-      let minHeight = min(last.box.height, line.box.height) * imageSize.height
-      // 高度差超过 1.35 倍的不是同一句的碎块（比如标签和旁边的小角标数字）
-      let compatibleHeight = minHeight > 0 && height <= 1.35 * minHeight
       // 两块之间的横向空隙（像素）：在右边是 line.minX - last.maxX，在左边是 last.minX - line.maxX；
       // 稍微叠在一起（行框的毛边）算挨着，叠得多的不是左右关系
       let rightGap = (line.box.minX - last.box.maxX) * imageSize.width
       let leftGap = (last.box.minX - line.box.maxX) * imageSize.width
       let touches = { (gap: CGFloat) in gap >= -0.5 * height && gap <= 1.2 * height }
-      guard sameRow, compatibleHeight, touches(rightGap) || touches(leftGap) else {
+      guard sameRow, touches(rightGap) || touches(leftGap) else {
         result.append(line)
         continue
       }
@@ -632,13 +629,7 @@ nonisolated enum OCR {
       return [group]
     }
     let widths = group.dropLast().map(\.box.width)
-    let variedWidths = (widths.max() ?? 0) > 1.5 * (widths.min() ?? .infinity)
-    // 稀疏菜单项（如侧边栏各项长度相近，但每行之间空出超过 0.7 倍行高）同样按独立标签拆开
-    let heights = boxes.map(\.height).sorted()
-    let medianHeight = heights[heights.count / 2]
-    let gaps = zip(group, group.dropFirst()).map { $0.0.box.minY - $0.1.box.maxY }.sorted()
-    let sparseMenu = !gaps.isEmpty && gaps[gaps.count / 2] >= 0.7 * medianHeight
-    guard variedWidths || sparseMenu else {
+    guard let widest = widths.max(), let thinnest = widths.min(), widest > 1.5 * thinnest else {
       return [group]
     }
     for (previous, line) in zip(group, group.dropFirst()) {

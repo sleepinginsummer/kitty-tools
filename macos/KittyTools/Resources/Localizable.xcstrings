@@ -28563,6 +28563,16 @@
         }
       }
     },
+    "截图翻译的文本检测模型来自 PaddleOCR（Apache-2.0 许可）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Text detection for screenshot translation uses PaddleOCR (Apache-2.0 License)"
+          }
+        }
+      }
+    },
     "截图里的快捷键…" : {
       "localizations" : {
         "en" : {

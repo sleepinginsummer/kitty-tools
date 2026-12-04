@@ -6,8 +6,8 @@
 // 打不开 GitHub、没有账号的贴到哪里都行），闪退后岛上的「反馈」也走 feedbackURL（P2，另带崩溃线程的前几帧）；更新那一组多一个
 // 「抢先体验」（P1，也认预发布）。更新后第一次启动不再自动打开这一页，只由刘海岛说
 // 「已更新到 x」+ 本版摘要（AppDelegate 比较 lastSeenVersion，体检 A29），全文在这里。
-// 页面最底下三行小字是素材和参考产品的出处（状态屏的动画表情、便签参考的 Noty、触控板手势改写自的 Trackpad Edges，都是 MIT，
-// 许可要求随包带着许可全文；mac-whisker §11）。
+// 页面最底下几行小字是素材和参考产品的出处（状态屏的动画表情、便签参考的 Noty、触控板手势改写自的 Trackpad Edges，都是 MIT；
+// 截图翻译的文本检测模型来自 PaddleOCR，Apache-2.0；许可要求随包带着许可全文；mac-whisker §11）。
 
 import SwiftUI
 
@@ -210,6 +210,7 @@ struct AboutTab: View {
       credit(Self.emojiCredit, license: "status-emoji-LICENSE")
       credit(Self.noteCredit, license: "notes-LICENSE")
       credit(Self.trackpadCredit, license: "trackpad-gestures-LICENSE")
+      credit(Self.paddleCredit, license: "PPOCRv4Det-LICENSE")
     }
     .font(.caption)
     .padding(.top, 4)
@@ -228,6 +229,7 @@ struct AboutTab: View {
   static let emojiCredit: LocalizedStringResource = "状态屏的动画表情来自 Microsoft Fluent Emoji（MIT 许可）"
   static let noteCredit: LocalizedStringResource = "便签的交互参考了 Noty（MIT 许可）"
   static let trackpadCredit: LocalizedStringResource = "触控板手势的识别改写自 Trackpad Edges（MIT 许可）"
+  static let paddleCredit: LocalizedStringResource = "截图翻译的文本检测模型来自 PaddleOCR（Apache-2.0 许可）"
 
   /// 版本胶囊下面的更新状态。强调色只给「现在该操作的」：有新版本时的「更新并重新打开」；其余是文字链接
   private func updateRow(_ updater: Updater) -> some View {

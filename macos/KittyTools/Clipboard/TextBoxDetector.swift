@@ -1,6 +1,8 @@
 // 基于轻量级 DBNet（ch_PP-OCRv4_det fp16 CoreML，约 2.4 MB）的像素级文本检测器。
 // 专门用于截图翻译原位覆盖：先把图上每一块独立的文字区域精准框出来（避免 Vision 把同一行的菜单项粘成一串、
 // 或把图标并进文字里），再把每个独立框交给 Vision 认字。模型缺失或异常时返回 nil，调用方无缝退回纯 Vision。
+// 来源：PaddleOCR 的 ch_PP-OCRv4_det（https://github.com/PaddlePaddle/PaddleOCR），Apache-2.0；
+// 许可全文见 Resources/PPOCRv4Det-LICENSE.txt。
 
 import CoreGraphics
 import CoreML
